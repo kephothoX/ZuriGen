@@ -1,0 +1,8 @@
+# Line endings that must not change on checkout, whatever core.autocrlf says.
+
+# Generated codelab pages: tools/codelabs_site.py --check compares them byte
+# for byte with what the generator writes (LF).
+codelabs/site/** text eol=lf
+
+# Shell scripts run inside WSL or on QNX, where bash rejects CRLF.
+*.sh text eol=lf
