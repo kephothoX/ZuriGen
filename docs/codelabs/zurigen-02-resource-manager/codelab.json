@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-02-resource-manager",
+  "duration": 62,
+  "title": "ZuriGen Lab 02: A read-only QNX resource manager",
+  "authors": "Kephotho Solutions",
+  "summary": "Publish supervisor status as a file, /dev/zglab/status, that any program can read and no program can change.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-02-resource-manager.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "qnxos"
+  ],
+  "tags": [
+    "beginner"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-02-resource-manager"
+}

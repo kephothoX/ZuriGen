@@ -1,0 +1,114 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 10: slog2 logging and kernel tracing</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-10-slog2-tracing"
+                  title="ZuriGen Lab 10: slog2 logging and kernel tracing"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> write structured records to the QNX system logger, read them back, and see how a kernel trace shows the same program in Momentics. <strong>Level:</strong> advanced. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). <strong>What you will write:</strong> two functions in <code>starter/lab10_slog2.cpp</code>: <code>open_log</code> (TODO 1) and <code>log_record</code> (TODO 2). <strong>Files: </strong><code>starter/lab10_slog2.cpp</code> (you edit this), <code>solution/lab10_slog2.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/10-slog2-tracing" target="_blank">codelabs/10-slog2-tracing</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: slog2 and tracing" duration="15">
+        <p><strong>slog2</strong> is the QNX system logger. A program registers a <em>buffer set</em> (one or more named ring buffers in shared memory) and writes records with <code>slog2f</code>, each with a severity from <code>SLOG2_SHUTDOWN</code> down to <code>SLOG2_DEBUG2</code>. Anyone can read the records with <code>slog2info</code>. <code>zg-agent</code> logs its start-up, refused RESETs and watchdog events this way. Two facts that cost time if you do not know them (both seen on the test VM):</p>
+<ul>
+<li><code>slogger2</code> turns <code>-</code> in a buffer set name into <code>_</code>. A set registered as <code>zg-lab10</code> is listed as <code>zg_lab10.<pid></code>, and <code>slog2info -b zg-lab10</code> finds nothing. This lab registers <code>zg_lab10</code>.</li>
+<li>Records stay readable after the program exits (the buffer set is listed with the pid as a suffix), and every run adds a new set. A <strong>kernel trace</strong> is different: it records what the kernel did (thread state changes, message passing, scheduling) with timestamps, and is read in the Momentics System Profiler. The program inserts one user event with <code>trace_logf</code> so you can find your own program in a trace.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the program" duration="6">
+        <p>The program registers a buffer set, writes an INFO, a WARNING and an ERROR record that all contain a token made from its process id, inserts a trace event, and then runs <code>slog2info -b zg_lab10</code> itself. It asks again for up to 3 seconds because the logger notices a new buffer set a moment after it is registered. The checks look for the three tokens in the output.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run it, with a script or from Momentics" duration="12">
+        <p>You need a running QNX VM (<code>targets/qnx/momentics/start-vm.ps1</code>; build the image with <code>-SshIdent <your public key></code> so the script can log in). This lab is one program, so there is no server to start first. <strong>With the script.</strong> It builds with the Momentics CMake command, copies <code>lab10_slog2</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 10 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 10 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab10_Slog2</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use the <code>_Solution</code> configuration. The script needs <code>slog2info</code> on the target. The test VM image has it (it comes from <code>/proc/boot</code>).</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Make it fail, then fix it" duration="9">
+        <p>The starter registers nothing, so every check fails:</p>
+<pre><code>[FAIL] slog2 buffer set registered
+[FAIL] slog2info lists the zg_lab10 buffer set
+[FAIL] the INFO record is in the log
+...
+ZG-LAB10 FAIL (5 failed check(s))
+</code></pre>
+<p>TODO 1: fill a <code>slog2_buffer_set_config_t</code> (one buffer named <code>main</code>, 8 pages, verbosity <code>SLOG2_INFO</code>) and call <code>slog2_register(&cfg, handles, 0)</code>; it returns 0 on success. Keep <code>handles[0]</code>. TODO 2: call <code>slog2f(handle, 0, severity, "%s", text)</code>. Link with <code>-lslog2</code> (already set in <code>codelabs/CMakeLists.txt</code>). After that, read the log yourself on the target:</p>
+<pre><code>slog2info -b zg_lab10
+slog2info -S -b zg_lab10      # with the severity name on each line
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Trace it with the Momentics System Profiler" duration="14">
+        <p>This step is documented, not tested: the lab&#39;s script cannot drive the Momentics GUI, and it was not clicked through while writing this lab. Follow the QNX Momentics documentation if a menu name differs in your version.</p>
+<ol type="1">
+<li>Start your QNX VM and connect Momentics to it (the same target connection the <code>ZG_*</code> run configurations use).</li>
+<li>Open the <strong>QNX System Profiler</strong> view (<strong>Window &gt; Show View &gt; Other...</strong> and look under the QNX folder).</li>
+<li>Start a kernel event trace for the target, run <code>ZG_Lab10_Slog2_Solution</code> from its run configuration, then stop the trace.</li>
+<li>In the trace, look for the <code>zg_lab10</code> user event and for the thread states of the process around it. Kernel tracing needs a kernel that supports it; the target also has a command-line logger, <code>tracelogger</code> (run <code>use tracelogger</code> on the target for its options). If the trace stays empty, that is a limit of the image, not of your code.</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="3">
+        <p><code>run-qnx-lab.ps1 -Lab 10</code> (or the Momentics configuration) prints <code>ZG-LAB10 PASS</code> for your starter code, and you have looked at a trace of the program in the System Profiler (the second part is on your honour).</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-04-perception-adapter",
+  "duration": 63,
+  "title": "ZuriGen Lab 04: The perception adapter: detections to observations",
+  "authors": "Kephotho Solutions",
+  "summary": "Turn camera detections into normalized observations the policy can trust, and prove that unreliable perception never means “corridor clear”.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-04-perception-adapter.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "qnxos"
+  ],
+  "tags": [
+    "intermediate"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-04-perception-adapter"
+}

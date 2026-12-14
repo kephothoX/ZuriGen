@@ -1,0 +1,102 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 07: Fixed-priority channels</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-07-fixed-priority"
+                  title="ZuriGen Lab 07: Fixed-priority channels"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> make a server run at its own priority no matter who calls it, and measure that it does. <strong>Level:</strong> intermediate. <strong>Time:</strong> about 45 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). <strong>What you will write:</strong> one line in <code>starter/lab07_fixed_priority.cpp</code>: the flags passed to <code>ChannelCreate</code> (TODO 1). <strong>Files: </strong><code>starter/lab07_fixed_priority.cpp</code> (you edit this), <code>solution/lab07_fixed_priority.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/07-fixed-priority" target="_blank">codelabs/07-fixed-priority</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: priority inheritance" duration="11">
+        <p>In QNX a client that calls <code>MsgSend</code> blocks until the server replies. By default the server thread that receives the message runs at the client&#39;s priority while it handles it. That keeps a low-priority client from being served ahead of important work, but it also means a server&#39;s latency depends on who is asking. The channel flag <code>_NTO_CHF_FIXED_PRIORITY</code> switches that off: the server thread keeps the priority it already has. <code>zg-agent</code> creates its channel with this flag, so every safety decision runs at priority 50 whether the caller runs at 10 or at 45. The <code>ZG-PRIO</code> lines of the self-test check exactly that.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the program" duration="8">
+        <p>The program runs a server thread (SCHED_FIFO, priority 50) and a client thread (SCHED_FIFO, priority 10) in one process. The client sends five messages. For each one the server asks the kernel, with <code>SchedGet</code>, which priority it is running at right now, and sends the number back. The program prints the five numbers and checks that all of them are 50. Setting SCHED_FIFO priorities needs root, which is what the VM login and the script use.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run it, with a script or from Momentics" duration="12">
+        <p>You need a running QNX VM (<code>targets/qnx/momentics/start-vm.ps1</code>; build the image with <code>-SshIdent <your public key></code> so the script can log in). This lab is one program, so there is no server to start first. <strong>With the script.</strong> It builds with the Momentics CMake command, copies <code>lab07_fixed_priority</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 07 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 07 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab07_Fixed_Priority</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use the <code>_Solution</code> configuration.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Make it fail, then fix it" duration="7">
+        <p>Run the starter first. On the test VM it printed:</p>
+<pre><code>serving priorities: 10 10 10 10 10
+[FAIL] every decision ran at the server&#39;s own priority, not the client&#39;s  -- client=10 server=50
+ZG-LAB07 FAIL (1 failed check(s))
+</code></pre>
+<p>The server ran at the client&#39;s priority, 10. Now do TODO 1: pass <code>_NTO_CHF_FIXED_PRIORITY</code> to <code>ChannelCreate</code>. The program then prints <code>serving priorities: 50 50 50 50 50</code> and <code>ZG-LAB07 PASS</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Think about it" duration="5">
+        <ul>
+<li>Fixed priority is a trade-off. With inheritance off, the server no longer speeds up for an urgent client. <code>zg-agent</code> uses the fixed priority so that its decision time does not depend on who the caller is.</li>
+<li>Compare with <code>targets/qnx/agent/src/main.cpp</code>, where <code>ChannelCreate(_NTO_CHF_FIXED_PRIORITY | ...)</code> is followed by <code>name_attach</code>.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p><code>run-qnx-lab.ps1 -Lab 07</code> (or the Momentics configuration) prints <code>ZG-LAB07 PASS</code> for your starter code.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+:root { color-scheme: light; --bg:#f3f5f9; --surface:#fff; --ink:#0f172a; --ink-2:#334155;
+  --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --accent-bg:#eff6ff; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink); background: var(--bg); }
+.band { padding: 6px 16px; text-align: center; font-size: 12px; letter-spacing: .08em;
+  color: #422006; background: repeating-linear-gradient(-45deg,#fde68a 0 14px,#fcd34d 14px 28px); }
+header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 36px; padding-bottom: 8px; }
+h1 { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -.01em; }
+.lead { margin: 0; max-width: 760px; color: var(--ink-2); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.links a { padding: 6px 13px; border-radius: 999px; font-weight: 600; font-size: 13px;
+  text-decoration: none; color: var(--accent); background: var(--accent-bg); border: 1px solid #bfdbfe; }
+h2 { margin: 34px 0 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 14px;
+  text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 4px 16px rgb(15 23 42 / .05);
+  transition: transform .12s, box-shadow .12s, border-color .12s; }
+.card:hover { transform: translateY(-2px); border-color: #93c5fd;
+  box-shadow: 0 10px 30px rgb(15 23 42 / .12); }
+.card h3 { margin: 0; font-size: 16px; }
+.card p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650;
+  color: var(--ink-2); background: #f1f5f9; border: 1px solid var(--line); }
+.tag.level { color: var(--accent); background: var(--accent-bg); border-color: #bfdbfe; }
+footer { padding-top: 36px; padding-bottom: 40px; font-size: 13px; color: var(--muted); }
+footer a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }

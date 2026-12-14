@@ -1,0 +1,185 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 13: Run and drive ZuriGen on QEMU</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-13-run-and-drive"
+                  title="ZuriGen Lab 13: Run and drive ZuriGen on QEMU"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> write the two pieces of <code>zg-drive</code> that decide whether the simulated robot moves: the <code>MsgSend()</code> exchange with <code>zg-agent</code>, and the one-use permit. <strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). SIMULATION ONLY. <strong>What you will write:</strong> two functions. <code>exchange_with_agent()</code> in <code>starter/agent_exchange.cpp</code> (TODO 1) and <code>permit_allows_move()</code> in <code>starter/permit_gate.cpp</code> (TODO 2). <strong>Files: </strong><code>starter/lab13_drive.cpp</code> (the check program, complete, do not edit), <code>starter/agent_exchange.cpp</code> and <code>starter/permit_gate.cpp</code> (you edit these), <code>solution/*.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/13-run-and-drive" target="_blank">codelabs/13-run-and-drive</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: what zg-drive does" duration="14">
+        <p><code>zg-drive</code> is a small program for the QNX target. It plays a mission in the ZuriGen hospital simulation: a robot that wants to roll from the dispatch point to the delivery station. With a several-robot scenario it plays one mission for each robot, all through the same agent. It never decides by itself whether the robot may move. Every 100 ms it:</p>
+<ol type="1">
+<li>builds a proposal (&#34;move 0.5 m along the path&#34;),</li>
+<li>sends it to the running <code>zg-agent</code> with <code>MsgSend()</code> and waits for the reply,</li>
+<li>moves the robot <strong>only</strong> if the reply is a PERMIT for that proposal. <code>zg-agent</code> answers with one of four verdicts: PERMIT, REJECT, STOP_REQUESTED, INDETERMINATE. Anything other than a fresh PERMIT keeps the robot where it is. A person standing in the path gives STOP_REQUESTED with the reason <code>PERSON_IN_PROTECTIVE_ENVELOPE</code>. Two details matter for step 2 and 3:</li>
+</ol>
+<ul>
+<li><strong>A refusal is an error, not a reply.</strong> When a client that is not in the operator group asks the agent to clear the emergency-stop latch, the agent calls <code>MsgError(rcvid, EPERM)</code>. The client&#39;s <code>MsgSend()</code> then returns <code>-1</code> and the reason is in <code>errno</code>. So the exchange function must return <code>errno</code> to its caller instead of losing it.</li>
+<li><strong>One PERMIT, one move.</strong> The permit is for the proposal that was just sent. A permit for another sequence number, or the same permit used a second time, must not move the robot.</li>
+<li><strong>One robot, one answer.</strong> Every message carries the robot&#39;s ID, and the agent keeps separate state for each ID: its own latch, its own permit sequence numbers, its own watchdog. With two robots on one agent, each robot sends its own proposals and moves only on a PERMIT for its own proposal. A reply that names another robot, or says the agent refused the request (a <code>refusal</code>), is never a permit. <code>DriveSession</code> checks that before it calls your permit gate, so your two functions stay the same. What changes is that the exchange function is now called for several robots through one connection, so it must keep no state between calls.</li>
+<li><strong>The site-wide STOP stops everyone.</strong> One message (<code>SITE_STOP_NOTIFY</code>, wire protocol 3, key <code>x</code> in <code>zg-drive</code>) names no robot. While it is set, every decision for every robot is STOP_REQUESTED with the reason <code>SITE_STOP_ACTIVE</code>, and every pong says <code>"site_stop":1</code>. Only an operator can clear it (<code>SITE_CLEAR_NOTIFY</code>, key <code>z</code>); anyone else gets <code>EPERM</code>, like a refused reset. Clearing it does not clear a robot&#39;s own e-stop latch, and resetting a robot does not lift it. Your gate needs nothing new: a STOP_REQUESTED is never a permit. The rest of <code>zg-drive</code> (the map, the keys, the scenarios) is finished code in <code>libs/drive</code>.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the pieces" duration="4">
+        <ul>
+<li><code>libs/drive/include/zg/drive/agent_exchange.hpp</code>: the signature you implement, <code>AgentReply exchange_with_agent(int coid, const IpcMessage& request)</code>. <code>coid</code> is the connection id that <code>name_open("zg-agent")</code> returned.</li>
+<li><code>libs/drive/include/zg/drive/agent_reply.hpp</code>: <code>AgentReply</code> (fields <code>ok</code>, <code>error</code>, <code>kind</code>, <code>verdict</code>, <code>seq</code>, <code>reasons</code>, <code>robot</code>, <code>refusal</code>) and <code>reply_from_frame()</code>, which turns the agent&#39;s reply frame into an <code>AgentReply</code>. It is fail-closed: what it cannot read becomes INDETERMINATE.</li>
+<li><code>libs/drive/include/zg/drive/permit_gate.hpp</code>: <code>PermitGate</code> (<code>armed_sequence</code>, <code>spent</code>, <code>arm()</code>) and the signature of <code>permit_allows_move()</code>.</li>
+<li><code>libs/drive/src/drive_session.cpp</code>, <code>DriveSession::step()</code>: the one place where the robot position changes, and it happens only under <code>if (permit_allows_move(...))</code>.</li>
+<li><code>starter/lab13_drive.cpp</code>: the check program. It starts a mock agent (a thread that owns a channel made with <code>ChannelCreate()</code> and answers with the same decision logic as <code>zg-agent</code>), connects to it with <code>ConnectAttach()</code>, and runs the checks through your two functions, then drives two robots through the same mock agent. It needs no <code>zg-agent</code>, so it runs on any QNX VM.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run the checks, with a script or from Momentics" duration="7">
+        <p>You need a running QNX VM. Two ways to get one are described in <a href="https://github.com/kephothoX/ZuriGen/blob/main/HOW_TO_RUN_ON_QEMU.md" target="_blank">HOW_TO_RUN_ON_QEMU.md</a>: the lighter dev VM (<code>targets/qnx/momentics/start-vm.ps1</code>, build the image with <code>-SshIdent <your public key></code> so the script can log in), or the QSTI guest under WSL Ubuntu. This lab is one program, so there is no server to start first. <strong>With the script, on the dev VM.</strong> It builds with the Momentics CMake command, copies <code>lab13_drive</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 13 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 13 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p><strong>With the script, on the QSTI guest.</strong> The guest is only reachable from inside WSL, so <code>-Target Qsti</code> builds on Windows and does all ssh and scp work in WSL Ubuntu (it needs <code>sshpass</code> there; the defaults are <code>qnxuser@192.168.122.242</code> with password <code>qnxuser</code>, change them with <code>-QstiHost</code>, <code>-QstiUser</code>, <code>-QstiPassword</code>). <code>-DryRun</code> writes and prints the script it would run without connecting.</p>
+<pre><code language="language-powershell" class="language-powershell">pwsh codelabs/run-qnx-lab.ps1 -Lab 13 -Solution -Target Qsti
+</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab13_Drive</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use <code>ZG_Lab13_Drive_Solution</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Make it fail, then fix it (TODO 1 and TODO 2)" duration="15">
+        <p>Both stubs are deliberately wrong. The exchange returns &#34;not written&#34; without sending anything, and the gate says yes to every reply. On the test VM the starter printed:</p>
+<pre><code>== TODO 1: the MsgSend exchange
+[PASS] mock agent channel and ConnectAttach
+[FAIL] MsgSend reaches the agent: clear corridor -&gt; PERMIT  -- ok=0 verdict=INDETERMINATE seq=-1
+[FAIL] a failed MsgSend reports errno (EPERM from the agent)  -- ok=0 error=89
+[FAIL] a reply with a bad CRC is refused (error EBADMSG)  -- ok=0 error=89
+== TODO 2: the permit gate
+[FAIL] a PERMIT moves the robot once  -- first=move second=move
+[FAIL] a reply for another sequence is refused
+[FAIL] STOP_REQUESTED, REJECT, INDETERMINATE and a failed exchange never move the robot
+[FAIL] a SITE_STOP_ACTIVE decision (site-wide STOP) is never a permit
+== Both together: drive a scenario through the mock agent
+[FAIL] person-in-path: the robot stops before the person  -- x=17.500000 verdict=NO_REPLY
+[FAIL] clear-corridor: the robot reaches the delivery station  -- moves=31 verdict=NO_REPLY
+== Several robots through one agent: each robot is judged on its own
+[FAIL] robot-01 is not affected by the person in robot-02&#39;s lane: it arrives  -- verdict=NO_REPLY
+[FAIL] robot-02 stops for the person, on its own proposals  -- verdict=NO_REPLY
+== The site-wide STOP: one message, every robot stops
+[FAIL] site-wide STOP: no robot moves after it, each gets SITE_STOP_ACTIVE  -- moves=62 at_stop=-1
+ZG-LAB13 FAIL (12 failed check(s))
+</code></pre>
+<p>The last check drives the <code>site-stop</code> scenario: a site-wide STOP before step 6, after which every robot must hold with <code>SITE_STOP_ACTIVE</code>. The two checks before it use two robots (<code>robot-01</code> and <code>robot-02</code>, with a person in robot-02&#39;s lane) behind one <code>MsgSend()</code> connection. They pass only when your exchange returns each robot&#39;s own answer. Look at the person-in-path line: with a gate that always says yes, the robot drove to x=17.5 and straight through the person. That is the point of TODO 2. <strong>TODO 1, </strong></p>
+<p><strong><code>exchange_with_agent()</code></strong></p>
+<p><strong>.</strong> Zero a reply <code>IpcMessage</code>, then call <code>MsgSend(coid, &request, sizeof(request), &reply, sizeof(reply))</code>.</p>
+<ul>
+<li>If it returns <code>-1</code>, return an <code>AgentReply</code> with <code>ok = false</code> and <code>error = errno</code>. This is how the agent&#39;s <code>EPERM</code> reaches the caller.</li>
+<li>If <code>zg::transport::is_frame_valid(reply)</code> is false (bad magic or CRC), return <code>ok = false</code> with <code>error = EBADMSG</code>. Never read the contents of a frame you could not verify.</li>
+<li>Otherwise return <code>reply_from_frame(reply)</code>.</li>
+<li>Optional: take <code>clock_gettime(CLOCK_MONOTONIC, ...)</code> before and after the call and store the difference in <code>rtt_ns</code>. <strong>TODO 2, </strong><strong><code>permit_allows_move()</code></strong><strong>.</strong> Return <code>true</code> only when all of these hold:</li>
+<li><code>reply.ok</code> is true and <code>reply.kind</code> is <code>DECISION_REPLY</code>,</li>
+<li><code>reply.verdict</code> is exactly <code>"PERMIT"</code>,</li>
+<li><code>reply.seq</code> equals <code>gate.armed_sequence</code> (the proposal that was just sent),</li>
+<li><code>gate.spent</code> is still false. When you return true, set <code>gate.spent = true</code> first. In every other case return false. The function must never throw. Run the check again after each change. The finished program prints <code>ZG-LAB13 PASS (0 failed check(s))</code>.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Drive the real agent with your code" duration="13">
+        <p>The checks used a mock agent. Now put your two files into the real program. <code>targets/qnx/drive/src/agent_exchange.cpp</code> and <code>libs/drive/src/permit_gate.cpp</code> are the product versions of the same two functions (and the solution files are copies of them). Replace them with your versions, or copy your code over them, and rebuild:</p>
+<pre><code language="language-powershell" class="language-powershell">cmake --build &lt;your QNX build folder&gt; --target zg-drive zg-agent
+</code></pre>
+<p>Then follow <a href="https://github.com/kephothoX/ZuriGen/blob/main/HOW_TO_RUN_ON_QEMU.md" target="_blank">HOW_TO_RUN_ON_QEMU.md</a> to copy <code>zg-agent</code> and <code>zg-drive</code> to the target. On the target, in one terminal start the agent and in another drive it:</p>
+<pre><code>sudo ./zg-agent --evidence-dir /tmp --operator-gid 3000
+sudo ./zg-drive --scenario person-in-path --operator-gid 3000
+</code></pre>
+<p>Press <code>p</code> to put a person 2 m ahead of the robot and watch the verdict change to STOP_REQUESTED with <code>PERSON_IN_PROTECTIVE_ENVELOPE</code>. <code>e</code> sends an emergency stop for this robot only, <code>c</code> asks the agent to clear it, <code>x</code> sends the site-wide STOP for every robot, <code>z</code> asks the agent to clear the site-wide STOP (operators only), <code>q</code> quits. In a batch run the same thing looks like this (the first <code>c</code> clears the latch the previous run left behind):</p>
+<pre><code>./zg-drive --scenario person-in-path --keys 0:c --steps 60 --plain --fast --operator-gid 3000
+...
+STEP 005 pos=(4.5,7.5) zone=public-corridor verdict=STOP_REQUESTED moved=0 reasons=PERSON_IN_PROTECTIVE_ENVELOPE seq=9
+...
+ZG-DRIVE RESULT: MAX_STEPS steps=60 moved=5 last_verdict=STOP_REQUESTED reason=PERSON_IN_PROTECTIVE_ENVELOPE
+</code></pre>
+<p>The same scenario is the one the dashboard&#39;s Labs mode loads for this lab, so you can watch the robot stop in the browser too.</p>
+<p>Now run two robots through the agent, with your code:</p>
+<pre><code>./zg-drive --scenario robot-estop --keys 0:c@robot-01,0:c@robot-02 --steps 80 --plain --fast --operator-gid 3000 | grep ZG-DRIVE
+ZG-DRIVE ROBOT robot-01 arrived=1 moved=31 last_verdict=PERMIT reason=-
+ZG-DRIVE ROBOT robot-02 arrived=0 moved=6 last_verdict=STOP_REQUESTED reason=EMERGENCY_LATCHED
+ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=37 robots=2 arrived=1 last_verdict=STOP_REQUESTED reason=EMERGENCY_LATCHED
+</code></pre>
+<p>The emergency stop was sent for robot-02 only. robot-01 never noticed. Then run <code>cat /dev/zg/status</code>: it ends with one <code>robot id=...</code> line per robot, and only robot-02 shows <code>latched=1</code>.</p>
+<p>To see the other kind of stop, run five robots of which three are obstructed, set the site-wide STOP at step 30 and clear it at step 50:</p>
+<pre><code>./zg-drive --scenario five-robots-three-stopped --keys &#34;0:z,30:x,50:z&#34; --steps 80 --plain --fast --operator-gid 3000 | grep -E &#34;EVENT|ZG-DRIVE&#34;
+</code></pre>
+<p>Before step 30 only the three obstructed robots are stopped. After <code>x</code> every robot answers STOP_REQUESTED with <code>SITE_STOP_ACTIVE</code>. After <code>z</code> the two clear robots move again, and the obstructed ones stay stopped because the person and the obstacle are still there.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Think about it" duration="7">
+        <ul>
+<li>Why does the exchange return <code>ok = false</code> for a frame with a bad CRC, instead of trying to read the verdict anyway? What would a corrupted PERMIT do to the robot?</li>
+<li>Run <code>zg-drive</code> without <code>--operator-gid</code> and press <code>e</code>, then <code>c</code>. Which line tells you the reset was refused, and where in your code did the <code>EPERM</code> come from?</li>
+<li><code>DriveSession</code> pings the agent at the start, naming its robot. The agent latches that robot 500 ms after its last message. What does that mean for the robot when <code>zg-drive</code> crashes, and for a second robot that is still being driven?</li>
+<li>The site-wide STOP does not name a robot. What does <code>z</code> do to a robot whose own e-stop is latched, and why? What does <code>c</code> do to the site-wide STOP?</li>
+<li>In <code>head-on</code>, each robot sees the other as an obstacle and both stop. Nothing makes one of them give way. Why is that the supervisor&#39;s correct behaviour, and where would a rule like &#34;robot-01 goes first&#34; belong?</li>
+<li>The gate is its own file so that this lab can replace it. What would break if the check &#34;<code>reply.seq == gate.armed_sequence</code>&#34; were missing and a late reply arrived for an older proposal?</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p><code>run-qnx-lab.ps1 -Lab 13</code> (or the Momentics configuration <code>ZG_Lab13_Drive</code>) prints <code>ZG-LAB13 PASS</code> for your starter code, and you have seen <code>zg-drive</code> stop for a person on a running agent.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

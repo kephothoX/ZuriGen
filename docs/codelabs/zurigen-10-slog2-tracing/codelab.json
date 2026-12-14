@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-10-slog2-tracing",
+  "duration": 62,
+  "title": "ZuriGen Lab 10: slog2 logging and kernel tracing",
+  "authors": "Kephotho Solutions",
+  "summary": "Write structured records to the QNX system logger, read them back, and see how a kernel trace shows the same program in Momentics.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-10-slog2-tracing.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "qnxos"
+  ],
+  "tags": [
+    "advanced"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-10-slog2-tracing"
+}

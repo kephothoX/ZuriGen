@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-00-environment",
+  "duration": 20,
+  "title": "ZuriGen Lab 00: Prepare the development environment",
+  "authors": "Kephotho Solutions",
+  "summary": "Confirm every tool the other labs need is installed, then build and test the project once.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-00-environment.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "gettingstarted"
+  ],
+  "tags": [
+    "beginner"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-00-environment"
+}

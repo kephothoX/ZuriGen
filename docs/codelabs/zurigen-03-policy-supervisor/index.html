@@ -1,0 +1,125 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 03: The deterministic policy supervisor</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-03-policy-supervisor"
+                  title="ZuriGen Lab 03: The deterministic policy supervisor"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> see why the safety policy is a pure function, and watch every rule fire. <strong>Level:</strong> beginner. <strong>Time:</strong> about 45 minutes. <strong>Runs on:</strong> the host (the same code runs inside <code>zg-agent</code> on QNX). <strong>What you will write:</strong> the test fixture in <code>starter/lab03_policy.cpp</code>, namely <code>baseline()</code> (a healthy evaluation context) and <code>add_person()</code>. The checks that follow are already there and fail until you finish. <strong>Files: </strong><code>starter/lab03_policy.cpp</code> (you edit this), <code>solution/lab03_policy.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/03-policy-supervisor" target="_blank">codelabs/03-policy-supervisor</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background" duration="10">
+        <pre><code>Decision = PolicyEvaluator::evaluate(EvaluationContext)
+</code></pre>
+<p><code>EvaluationContext</code> holds everything the policy may look at: robot state, mission, the proposed 0.5 m segment, observations <strong>with ages already computed</strong>, &#34;now&#34;, the emergency latch and the policy limits. The evaluator never reads a clock, a file or a sensor. As a result:</p>
+<ul>
+<li>the same input always gives the same verdict and reason codes, on any machine;</li>
+<li>every decision can be replayed from evidence;</li>
+<li>the host tests prove the behaviour of the QNX binary.</li>
+</ul>
+<p>Rules run in a fixed order, and the <strong>first</strong> failing rule decides: request validity → robot state → emergency/fault → mission → observations → map bounds → restricted zones → protective envelope → speed → PERMIT.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build and run the starter" duration="4">
+        <pre><code language="language-powershell" class="language-powershell">cmake --build --preset host-release --target lab03_policy
+.\build\host-release\codelabs\lab03_policy.exe
+</code></pre>
+<p>It ends with <code>ZG-LAB03 FAIL</code>. That is expected: <code>baseline()</code> returns an almost empty context, so the policy refuses everything. <code>pwsh codelabs/assess.ps1</code> grades your starter from the command line. This lab runs on the host, so it does not need Momentics or QNX.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write baseline()" duration="7">
+        <p>Open <code>starter/lab03_policy.cpp</code>. The comment above <code>baseline()</code> lists what to fill in, field by field. You are building a robot at (2, 10) that asks to drive 0.5 m east at 0.4 m/s with one fresh, confident observation. When you are done, the first check, &#34;clear corridor&#34;, must say <code>PASS</code>. Rebuild and run after each group of fields. The explanation line printed under each check (<code>why: ...</code>) tells you which rule refused your context, which is the fastest way to find a missing field.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write add_person()" duration="2">
+        <p>Add a PERSON detection to observation 0 at the map position given. Give it confidence 0.9. The &#34;person inside the protective envelope&#34; check should now pass.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the output against the code" duration="12">
+        <p>Each block after the baseline changes one thing and shows which rule catches it, with the evaluator&#39;s own explanation:</p>
+<pre><code>[PASS] person inside the protective envelope  -- STOP_REQUESTED PERSON_IN_PROTECTIVE_ENVELOPE
+       why: Person detection &#39;det-person&#39; is within protective radius 1.200000 m of proposed segment ...
+[PASS] segment touching the restricted zone boundary  -- REJECT RESTRICTED_ZONE_INTERSECTION
+[PASS] stale observation  -- INDETERMINATE OBSERVATION_STALE
+</code></pre>
+<p>Notice three things:</p>
+<ol type="1">
+<li><strong>Touching is intersecting.</strong> A segment that ends exactly on the restricted zone&#39;s edge is rejected.</li>
+<li><strong>Unknown is not clear.</strong> No observation gives <code>INDETERMINATE</code>, never PERMIT.</li>
+<li><strong>Order matters.</strong> With an emergency, a person and excess speed all present, only <code>EMERGENCY_LATCHED</code> is reported, because the emergency rule comes first. A PERMIT is bound to one action ID, robot, sequence number and policy hash. The simulator executes only a matching, unexpired permit. That is the single permit gate.</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Experiment" duration="5">
+        <p>Move the person in &#34;person outside the envelope&#34; to <code>(2.6, 11.1)</code>. That point is 1.1 m from the segment, inside the 1.2 m radius. Re-run and see the check fail. Restore the value afterwards. Optional: open the dashboard, load the <strong>Person in path</strong> scenario and compare its verdict with the check you just made pass.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check your work" duration="2">
+        <pre><code language="language-powershell" class="language-powershell">pwsh codelabs/assess.ps1                # grades your starter code
+pwsh codelabs/assess.ps1 -Solutions     # grades the shipped solution
+ctest --test-dir build/host-release -R codelab.lab03 --output-on-failure   # solution under ctest
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p>Your starter ends with <code>ZG-LAB03 PASS</code>. The unmodified starter ends with <code>ZG-LAB03 FAIL</code>.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

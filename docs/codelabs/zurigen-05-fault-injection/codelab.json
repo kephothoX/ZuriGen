@@ -1,0 +1,25 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-05-fault-injection",
+  "duration": 64,
+  "title": "ZuriGen Lab 05: Fault injection and fail-closed behaviour",
+  "authors": "Kephotho Solutions",
+  "summary": "Prove that each fault yields a stable non-PERMIT verdict and that the robot does not move, then recover through an explicit, logged operator action.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-05-fault-injection.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical"
+  ],
+  "tags": [
+    "intermediate"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-05-fault-injection"
+}

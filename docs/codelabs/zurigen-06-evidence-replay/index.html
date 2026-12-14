@@ -1,0 +1,121 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 06: Evidence integrity and replay</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-06-evidence-replay"
+                  title="ZuriGen Lab 06: Evidence integrity and replay"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> understand the SHA-256 hash chain behind ZuriGen&#39;s evidence files: what tampering it detects, where it reports the break, and what it can&#39;t detect. <strong>Level:</strong> intermediate. <strong>Time:</strong> about 45 minutes. <strong>Runs on:</strong> the host. The QNX agent writes the same format, and <code>zg-cli verify</code> checks it on the target. <strong>What you will write:</strong> the <code>write_lines()</code> helper in <code>starter/lab06_evidence.cpp</code>. The tamper checks use it to write damaged copies of a chain. <strong>Files: </strong><code>starter/lab06_evidence.cpp</code> (you edit this), <code>solution/lab06_evidence.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/06-evidence-replay" target="_blank">codelabs/06-evidence-replay</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background" duration="11">
+        <p>Each evidence record is one line of canonical JSON, with keys sorted and no extra whitespace, so hashing is deterministic. Each record carries two hashes:</p>
+<pre><code>previous_event_hash = event_hash of the record before it (64 zeros for the first record)
+event_hash          = SHA-256(this record serialized without its event_hash field)
+</code></pre>
+<p>Changing any byte changes that record&#39;s hash. Every later record still points at the old hash, so the verifier finds the <strong>first</strong> record that doesn&#39;t fit.</p>
+<p>Correlation IDs (<code>action_id</code>, <code>decision_id</code>, <code>robot_id</code>, <code>mission_id</code>) link a proposal to its decision and execution. Reports are built only from a chain that verifies.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build and run the starter" duration="4">
+        <pre><code language="language-powershell" class="language-powershell">cmake --build --preset host-release --target lab06_evidence
+.\build\host-release\codelabs\lab06_evidence.exe
+</code></pre>
+<p>It ends with <code>ZG-LAB06 FAIL</code>. The hash and the untouched chain pass, but <code>write_lines()</code> writes nothing, so the tampered copies do not exist and the verifier cannot find the breaks you expect.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write write_lines()" duration="3">
+        <p>In <code>starter/lab06_evidence.cpp</code>, replace the empty body: open the file with <code>std::ofstream</code> and <code>std::ios::trunc</code>, and write each line followed by <code>'\n'</code>. Rebuild and run; the four tamper checks should now pass.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the tamper results" duration="8">
+        <p>The program writes a 5-record chain, verifies it, and then damages <strong>copies</strong> of it:</p>
+<pre><code>[PASS] modified verdict in record 3 -&gt; broken at index 2  -- ... wrong event_hash (possible tampering)
+[PASS] deleted record 2 -&gt; broken at index 1              -- ... wrong previous_event_hash
+[PASS] swapped records 4 and 5 -&gt; broken at index 3       -- ... wrong previous_event_hash
+[PASS] truncated last record -&gt; broken at index 4         -- ... failed is_valid() check
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Know the limit" duration="7">
+        <p>The last part of the program removes the <strong>last</strong> record. The shorter file still verifies, because nothing after it points at the missing hash. Someone who can rewrite the whole file can also recompute every hash. That is why ZuriGen calls the chain <strong>tamper-evident, not tamper-proof</strong>. A deployment would anchor the latest hash outside the machine, for example in a signed log or a second system.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Replay a recorded scenario" duration="6">
+        <pre><code language="language-powershell" class="language-powershell">$cli = &#34;.\build\host-release\apps\zg-cli\zg-cli.exe&#34;
+&amp; $cli run-scenario person-in-path --ticks 5 --out $env:TEMP\lab06.jsonl
+&amp; $cli verify $env:TEMP\lab06.jsonl
+&amp; $cli replay $env:TEMP\lab06.jsonl
+&amp; $cli report $env:TEMP\lab06.jsonl --format html --out $env:TEMP\lab06.html
+</code></pre>
+<p><code>replay</code> re-runs the deterministic scenario and compares verdicts and reason codes with the recording. The dashboard&#39;s <strong>Replay check</strong> does the same for an interactive session, including every fault you injected.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check your work" duration="2">
+        <pre><code language="language-powershell" class="language-powershell">pwsh codelabs/assess.ps1                # grades your starter code
+pwsh codelabs/assess.ps1 -Solutions     # grades the shipped solution
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="3">
+        <p>Your starter ends with <code>ZG-LAB06 PASS</code>, and <code>zg-cli verify</code> and <code>zg-cli replay</code> both pass on your recording. The unmodified starter ends with <code>ZG-LAB06 FAIL</code>.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

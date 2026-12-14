@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-11-latency-under-load",
+  "duration": 64,
+  "title": "ZuriGen Lab 11: Latency and deadlines under CPU load",
+  "authors": "Kephotho Solutions",
+  "summary": "Measure message round-trip time on an idle and a busy machine, report percentiles and count deadline misses.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-11-latency-under-load.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "qnxos"
+  ],
+  "tags": [
+    "advanced"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-11-latency-under-load"
+}

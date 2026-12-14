@@ -10,7 +10,7 @@
 
 - [1. The curriculum](#1-the-curriculum)
 - [2. How a lab is laid out](#2-how-a-lab-is-laid-out)
-- [3. Three ways to follow a lab](#3-three-ways-to-follow-a-lab)
+- [3. Four ways to follow a lab](#3-four-ways-to-follow-a-lab)
 - [4. Running the programs](#4-running-the-programs)
   - [4.1 Host labs (00, 03 to 06, 12)](#41-host-labs-00-03-to-06-12)
   - [4.2 QNX labs with a script](#42-qnx-labs-with-a-script)
@@ -29,22 +29,22 @@ The codelabs teach the ideas behind ZuriGen by having you build parts of it. The
 
 There are fourteen labs. The list lives in `codelabs/curriculum.json`; the Markdown, web pages, dashboard Labs mode and `assess.ps1` all read it.
 
-| Lab | Level | Title | Runs on | Folder |
-|---|---|---|---|---|
-| 00 | newbie | Prepare the development environment | your PC | `00-environment` |
-| 01 | beginner | QNX native IPC: a server and a client | QNX VM | `01-native-ipc` |
-| 02 | beginner | QNX resource manager: a status node | QNX VM | `02-resource-manager` |
-| 03 | beginner | The deterministic policy supervisor | your PC | `03-policy-supervisor` |
-| 04 | intermediate | The perception adapter: detections to observations | your PC (also builds for QNX) | `04-perception-adapter` |
-| 05 | intermediate | Fault injection and fail-closed behaviour | your PC | `05-fault-injection` |
-| 06 | intermediate | Evidence integrity and replay | your PC | `06-evidence-replay` |
-| 07 | intermediate | Fixed-priority channels | QNX VM | `07-fixed-priority` |
-| 08 | intermediate | Timers, pulses and a software watchdog | QNX VM | `08-timers-pulses` |
-| 09 | advanced | Client identity and operator authorization | QNX VM | `09-client-identity` |
-| 10 | advanced | slog2 logging and kernel tracing | QNX VM | `10-slog2-tracing` |
-| 11 | advanced | Latency and deadlines under CPU load | QNX VM | `11-latency-under-load` |
-| 12 | capstone | Add a safety rule end to end | your PC | `12-capstone` |
-| 13 | intermediate | Run and drive ZuriGen on QEMU | QNX VM | `13-run-and-drive` |
+| Lab | Level        | Title                                              | Runs on                       | Folder                  |
+| --- | ------------ | -------------------------------------------------- | ----------------------------- | ----------------------- |
+| 00  | newbie       | Prepare the development environment                | your PC                       | `00-environment`        |
+| 01  | beginner     | QNX native IPC: a server and a client              | QNX VM                        | `01-native-ipc`         |
+| 02  | beginner     | QNX resource manager: a status node                | QNX VM                        | `02-resource-manager`   |
+| 03  | beginner     | The deterministic policy supervisor                | your PC                       | `03-policy-supervisor`  |
+| 04  | intermediate | The perception adapter: detections to observations | your PC (also builds for QNX) | `04-perception-adapter` |
+| 05  | intermediate | Fault injection and fail-closed behaviour          | your PC                       | `05-fault-injection`    |
+| 06  | intermediate | Evidence integrity and replay                      | your PC                       | `06-evidence-replay`    |
+| 07  | intermediate | Fixed-priority channels                            | QNX VM                        | `07-fixed-priority`     |
+| 08  | intermediate | Timers, pulses and a software watchdog             | QNX VM                        | `08-timers-pulses`      |
+| 09  | advanced     | Client identity and operator authorization         | QNX VM                        | `09-client-identity`    |
+| 10  | advanced     | slog2 logging and kernel tracing                   | QNX VM                        | `10-slog2-tracing`      |
+| 11  | advanced     | Latency and deadlines under CPU load               | QNX VM                        | `11-latency-under-load` |
+| 12  | capstone     | Add a safety rule end to end                       | your PC                       | `12-capstone`           |
+| 13  | intermediate | Run and drive ZuriGen on QEMU                      | QNX VM                        | `13-run-and-drive`      |
 
 Newcomers should start at 00 and go in order. If you already know C++ but not QNX, labs 01, 02 and 07 to 11 are the QNX path. Lab 13 is the one to take once a QNX VM is running and you want to see ZuriGen work on it: you write the `MsgSend()` exchange and the one-use permit of `zg-drive`, check them against two robots on one agent and a site-wide STOP, then drive the real agent (see [HOW_TO_RUN_ON_QEMU.md](HOW_TO_RUN_ON_QEMU.md)). The agent keeps separate state for each robot ID, and the check programs of labs 08, 09 and 13 touch that: a watchdog, a reset, the site-wide STOP (one message that stops every robot, cleared only by an operator) and a `MsgSend()` that must come back with the right robot's answer. The capstone assumes you have read the policy lab (03).
 
@@ -64,11 +64,19 @@ Each program prints a marker such as `ZG-LAB03 PASS` or `ZG-LAB03 FAIL`. That ma
 
 [↑ Back to the table of contents](#table-of-contents)
 
-## 3. Three ways to follow a lab
+## 3. Four ways to follow a lab
 
-1. **Markdown.** Read `README.md` in the lab folder.
-2. **Web pages.** Open `codelabs/site/index.html` from disk, or start the dashboard and browse to `http://127.0.0.1:8765/codelabs/`. Each step is one page and your progress is remembered in the browser. The pages are generated by `python tools/codelabs_site.py` and checked in; run it again after editing a README. `python tools/codelabs_site.py --check` tells you whether they are current.
-3. **Dashboard Labs mode.** Start `build\host-release\apps\zg-dashboard\zg-dashboard.exe`, then use the **Labs** toggle in the app bar. Pick a lab and its steps appear beside the map. Choosing a lab loads its scenario, and a checklist ticks off items as the matching policy decision shows up. Each item says "done" or "not yet" in text. `http://127.0.0.1:8765/#labs/03` opens straight onto lab 03. Labs without a scenario show steps only. The page server can be pointed at another folder with `--codelabs-dir`.
+1. **Online.** The labs are published as codelabs, in the same format as QNX's own codelab site, at
+   <https://kephothox.github.io/ZuriGen/codelabs/>. Each step has its own address: `#0` is the overview,
+   `#1` the next step, and so on. The pages are built from the READMEs by `python tools/codelabs_claat.py`,
+   which writes the codelab sources to `codelabs/claat/` and the pages to `docs/codelabs/` using Google's
+   `claat` tool (`--claat <path>` if it isn't on `PATH`; releases are at
+   <https://github.com/googlecodelabs/tools/releases>). Run it again after editing a README and commit
+   `codelabs/claat/` and `docs/`; `--check` tells you whether they are current. GitHub Pages serves the
+   `docs/` folder of the `main` branch.
+2. **Markdown.** Read `README.md` in the lab folder.
+3. **Web pages.** Open `codelabs/site/index.html` from disk, or start the dashboard and browse to `http://127.0.0.1:8765/codelabs/`. Each step is one page and your progress is remembered in the browser. The pages are generated by `python tools/codelabs_site.py` and checked in; run it again after editing a README. `python tools/codelabs_site.py --check` tells you whether they are current.
+4. **Dashboard Labs mode.** Start `build\host-release\apps\zg-dashboard\zg-dashboard.exe`, then use the **Labs** toggle in the app bar. Pick a lab and its steps appear beside the map. Choosing a lab loads its scenario, and a checklist ticks off items as the matching policy decision shows up. Each item says "done" or "not yet" in text. `http://127.0.0.1:8765/#labs/03` opens straight onto lab 03. Labs without a scenario show steps only. The page server can be pointed at another folder with `--codelabs-dir`.
 
 [↑ Back to the table of contents](#table-of-contents)
 

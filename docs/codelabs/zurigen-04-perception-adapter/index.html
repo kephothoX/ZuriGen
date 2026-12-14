@@ -1,0 +1,123 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 04: The perception adapter: detections to observations</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-04-perception-adapter"
+                  title="ZuriGen Lab 04: The perception adapter: detections to observations"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> turn camera detections into normalized observations the policy can trust, and prove that unreliable perception never means &#34;corridor clear&#34;. <strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the host. The portable sources used here (<code>libs/vision</code>, <code>libs/simulator</code>) also compile for QNX 8.0 x86_64. <strong>What you will write: </strong><code>camera_frame()</code> in <code>starter/lab04_perception.cpp</code>, the function that describes what the camera delivers for one step. The checks that use it are already there. <strong>Files: </strong><code>starter/lab04_perception.cpp</code> (you edit this), <code>solution/lab04_perception.cpp</code> (peek only when stuck), <code>libs/vision/</code> (the adapter) and <code>config/vision/corridor-camera.json</code> (the calibration).</p>
+<p><strong>A note on OpenCV.</strong> OpenCV is not part of the QNX 8.0 SDP. The installed SDP has no OpenCV headers, no <code>libopencv*</code> libraries and no OpenCV package, so a lab that depends on it could not be built in Momentics. This lab therefore uses hand-written detector output: blobs in pixels, as a detector would report them. It needs no camera and no image library. This lab teaches adapter integration on <strong>synthetic</strong> data. It says nothing about detecting real people in a hospital.</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/04-perception-adapter" target="_blank">codelabs/04-perception-adapter</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: the perception path" duration="15">
+        <pre><code>camera frame ─► detector ─► FrameDetections ─► ObservationBuilder ─► Observation ─► Simulator ─► policy
+                 (blobs)    pixels, scores     calibration, rules    metres, [0,1]   submit only   decides
+</code></pre>
+<ul>
+<li><strong>Calibration</strong> (<code>config/vision/corridor-camera.json</code>): a documented homography from pixels to metres. ZuriGen never uses image positions as map positions without one. Pixels outside the image, or outside the verified map region, are refused.</li>
+<li><strong>ObservationBuilder</strong> (<code>libs/vision/src/observation_builder.cpp</code>) is where perception becomes conservative. An undecodable frame, the wrong frame size, non-finite values, a detection it can&#39;t map, or implausible clutter all mark the sensor <strong>unhealthy</strong>. Occlusion lowers confidence. It never decides staleness: it passes the capture time through, and the policy judges the age.</li>
+<li><strong>The architecture guard</strong>: <code>libs/vision/CMakeLists.txt</code> fails the configure step if the vision library is ever linked to the simulator, policy, transport or evidence. Vision produces data only.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build and run the starter" duration="4">
+        <pre><code language="language-powershell" class="language-powershell">cmake --build --preset host-release --target lab04_perception
+.\build\host-release\codelabs\lab04_perception.exe
+</code></pre>
+<p>It ends with <code>ZG-LAB04 FAIL</code>. The calibration checks pass, but every check that needs a camera frame fails, because <code>camera_frame()</code> returns an empty frame and an empty frame is &#34;not decoded&#34;.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write camera_frame()" duration="16">
+        <p>Open <code>starter/lab04_perception.cpp</code>. The comment above <code>camera_frame()</code> lists the five fields of <code>FrameDetections</code> to fill in. Two of them need thought:</p>
+<ul>
+<li><code>capture_timestamp_ns</code> is the time the frame was captured on the policy&#39;s clock. The program asks for a frame &#34;just before the next step&#34;, and <code>age_ms</code> makes it older.</li>
+<li><code>frame_width</code> and <code>frame_height</code> must match the size the calibration was made for (400 by 100). Change one of them and watch the observation become unhealthy. Rebuild and run. The program then walks through four steps:</li>
+</ul>
+<ol type="1">
+<li>Load the calibration and check that pixel (240, 50) maps to (12, 7.5).</li>
+<li>Turn a person blob into a map-space detection. The robot stops.</li>
+<li>Stale, occluded, undecodable and missing frames each give <code>INDETERMINATE</code> with a distinct reason code.</li>
+<li>A clear frame leads to movement only through the permit gate: one step to issue the permit, one step to execute it.</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the fail-closed rule that matters most" duration="9">
+        <p>In <code>ObservationBuilder::build</code>, a detection whose pixel can&#39;t be mapped makes the <strong>whole observation unhealthy</strong>. Consider the alternative: if the adapter silently dropped that detection, a person the camera can see would simply vanish. Failing closed turns &#34;can&#39;t place it&#34; into &#34;can&#39;t say it&#39;s clear&#34;. The policy has the same rule as a second line of defence. Any detection that reaches it without a finite map position gives <code>INDETERMINATE</code> with <code>DETECTION_UNLOCALIZED</code>, because the envelope rule can&#39;t measure the distance to it.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Experiment" duration="5">
+        <p>In <code>starter/lab04_perception.cpp</code>, move the person blob from pixel column 52 to column 450. That pixel is outside the 400-pixel-wide image. Predict the verdict before you run it, then check. Restore the value. In the dashboard, load the <strong>Stale perception</strong> scenario and compare: the same reason code appears.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Optional: the same code on QNX" duration="7">
+        <p><code>libs/vision</code> and <code>libs/simulator</code> build with the QNX toolchain, so the lab compiles for QNX 8.0 as part of the normal Momentics-style CMake build. The program takes the calibration file as its first argument (<code>lab04_perception <path to corridor-camera.json></code>) because the QNX target has no copy of the project tree. Copy the JSON file to the target with the lab runner script once it is available.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check your work" duration="2">
+        <pre><code language="language-powershell" class="language-powershell">pwsh codelabs/assess.ps1                # grades your starter code
+pwsh codelabs/assess.ps1 -Solutions     # grades the shipped solution
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p>Your starter ends with <code>ZG-LAB04 PASS</code>. The unmodified starter ends with <code>ZG-LAB04 FAIL</code>.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 00: Prepare the development environment</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-00-environment"
+                  title="ZuriGen Lab 00: Prepare the development environment"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> confirm every tool the other labs need is installed, then build and test the project once. <strong>Level:</strong> newbie. <strong>Time:</strong> about 15 minutes (plus downloads). <strong>Runs on:</strong> the host. <strong>What you will do:</strong> install the tools, run one script that checks them, and build and test the project once. There is no code to write in this lab. The script is the starter and the grader.</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/00-environment" target="_blank">codelabs/00-environment</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="What you need (the declared environment)" duration="5">
+        <table>
+<tr><td colspan="1" rowspan="1"><p>Tool</p>
+</td><td colspan="1" rowspan="1"><p>Used for</p>
+</td><td colspan="1" rowspan="1"><p>Tested version</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>Windows 11</p>
+</td><td colspan="1" rowspan="1"><p>host</p>
+</td><td colspan="1" rowspan="1"><p>Windows 11 Pro</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>MSYS2 UCRT64 GCC + Ninja</p>
+</td><td colspan="1" rowspan="1"><p>host build and tests</p>
+</td><td colspan="1" rowspan="1"><p>GCC 16.2.0</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>CMake ≥ 3.25</p>
+</td><td colspan="1" rowspan="1"><p>all builds</p>
+</td><td colspan="1" rowspan="1"><p>4.3.1</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>QNX SDP 8.0 (QNX Everywhere)</p>
+</td><td colspan="1" rowspan="1"><p>cross-compiling for QNX</p>
+</td><td colspan="1" rowspan="1"><p>SDP 8.0, qcc 12.2.0</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>WSL2 Ubuntu 24.04 with <code>qemu-system-x86</code></p>
+</td><td colspan="1" rowspan="1"><p>running the QNX target</p>
+</td><td colspan="1" rowspan="1"><p>QEMU 8.2.2 with KVM</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>(optional) Node.js</p>
+</td><td colspan="1" rowspan="1"><p>dashboard UI tests</p>
+</td><td colspan="1" rowspan="1"><p>any current LTS</p>
+</td></tr>
+</table>
+<p>Install hints:</p>
+<pre><code language="language-powershell" class="language-powershell"># MSYS2 UCRT64 toolchain (run in an MSYS2 shell)
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+# QEMU inside WSL
+wsl -d Ubuntu-24.04 -u root -- apt-get install -y qemu-system-x86
+</code></pre>
+<p>Get QNX SDP 8.0 from QNX Everywhere and install it with the QNX Software Center. The scripts look for it in <code>%USERPROFILE%\qnx800</code> or <code>%USERPROFILE%\qnx800_2</code>. If yours is elsewhere, set <code>$env:QNX_BASE</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run the environment check" duration="2">
+        <pre><code language="language-powershell" class="language-powershell">pwsh codelabs/00-environment/check-environment.ps1
+</code></pre>
+<p>The script checks each tool and prints <code>[PASS]</code> or <code>[FAIL]</code> with what it found. For example:</p>
+<pre><code>[PASS] QNX SDP found (qnxsdp-env.bat)  -- C:\Users\you\qnx800
+[PASS] qcc offers gcc_ntox86_64 (QEMU target)
+[PASS] KVM available (fast, representative timing)
+</code></pre>
+<p>It then configures, builds and tests the host preset. The last line must be <code>ZG-LAB00 PASS</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Understand what you just checked" duration="3">
+        <ul>
+<li><strong>Two builds, one source tree.</strong> The host build (MSYS2 GCC) runs the simulator, tests, dashboard and labs 03–06. The QNX build (<code>qcc</code>) produces the same portable libraries plus the QNX-only programs. The policy code compiled for QNX is exactly the code you tested on the host.</li>
+<li><strong><code>qcc -V</code></strong><strong> targets. </strong><code>gcc_ntox86_64</code> runs in QEMU on your PC. <code>gcc_ntoaarch64le</code> is for a Raspberry Pi 5.</li>
+<li><strong>KVM.</strong> Without KVM, QEMU emulates every instruction and timings are about 20× slower. The latency numbers in this project are only meaningful with KVM, and are still virtualized.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build and run on QNX once" duration="2">
+        <pre><code language="language-powershell" class="language-powershell">pwsh targets/qnx/run-on-target.ps1
+</code></pre>
+<p>This cross-compiles for QNX 8.0 x86_64, builds a bootable image with <code>mkqnximage</code>, boots it under QEMU and runs every on-target check. It takes about 3–5 minutes. Expect:</p>
+<pre><code>ZG-SELFTEST RESULT: PASS (111 passed, 0 failed)
+ZG-BOOT RESULT: PASS
+ON-TARGET RESULT: PASS
+</code></pre>
+<p>The serial console is saved to <code>evidence/qnx-run/console.log</code>. Labs 01 and 02 are graded from it.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Troubleshooting" duration="3">
+        <table>
+<tr><td colspan="1" rowspan="1"><p>Symptom</p>
+</td><td colspan="1" rowspan="1"><p>Fix</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>g++.exe - broken</code> or <code>Entry Point Not Found</code></p>
+</td><td colspan="1" rowspan="1"><p>Another program on PATH (for example PostgreSQL) ships older GCC DLLs. Delete the build folder and reconfigure; the build puts MSYS2 first automatically.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>QNX SDP 8.0 not found</code></p>
+</td><td colspan="1" rowspan="1"><p>Set <code>$env:QNX_BASE</code> to the folder that contains <code>qnxsdp-env.bat</code>.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>KVM available</code> fails</p>
+</td><td colspan="1" rowspan="1"><p>Enable virtualization in the BIOS and WSL2. Labs still pass, slowly.</p>
+</td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p><code>check-environment.ps1</code> ends with <code>ZG-LAB00 PASS</code>, and <code>run-on-target.ps1</code> ends with <code>ON-TARGET RESULT: PASS</code>.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

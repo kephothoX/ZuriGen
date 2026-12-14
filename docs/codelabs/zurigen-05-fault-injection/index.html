@@ -1,0 +1,150 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 05: Fault injection and fail-closed behaviour</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-05-fault-injection"
+                  title="ZuriGen Lab 05: Fault injection and fail-closed behaviour"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> prove that each fault yields a stable non-PERMIT verdict and that the robot does not move, then recover through an explicit, logged operator action. <strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the host. The QNX side of fault injection, with malformed messages, disconnects and the watchdog, runs in <code>zg-selftest</code> on the target. <strong>What you will write:</strong> the <code>step()</code> helper in <code>starter/lab05_faults.cpp</code>. Every fault check is built on it. <strong>Files: </strong><code>starter/lab05_faults.cpp</code> (you edit this), <code>solution/lab05_faults.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/05-fault-injection" target="_blank">codelabs/05-fault-injection</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background" duration="11">
+        <p>&#34;Fail closed&#34; means that when something is wrong or unknown, the system refuses to move. Two kinds of proof are needed for every fault:</p>
+<ol type="1">
+<li><strong>The decision is right:</strong> the expected verdict, with a stable reason code that the UI, evidence and tests can rely on.</li>
+<li><strong>The gate held:</strong> the robot&#39;s position didn&#39;t change while the fault was active. The simulator moves only when a PERMIT&#39;s matching permit is executed.</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build and run the starter" duration="5">
+        <pre><code language="language-powershell" class="language-powershell">cmake --build --preset host-release --target lab05_faults
+.\build\host-release\codelabs\lab05_faults.exe
+</code></pre>
+<p>It ends with <code>ZG-LAB05 FAIL</code>. <code>step()</code> is a stub that does not advance the simulator, so nothing is permitted and nothing moves.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write step()" duration="6">
+        <p>In <code>starter/lab05_faults.cpp</code>, the comment above <code>step()</code> gives the four actions. Remember the robot&#39;s <code>x</code> before, call <code>sim.step()</code>, read <code>*sim.state().last_decision</code>, and return the verdict, the reason codes and both positions. Rebuild and run. The baseline check should pass first, then the fault table.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the fault table" duration="19">
+        <p><code>faults[]</code> in the code is a table: what to inject, the expected verdict and reason, and how many steps it lasts.</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Fault</p>
+</td><td colspan="1" rowspan="1"><p>Verdict</p>
+</td><td colspan="1" rowspan="1"><p>Reason code</p>
+</td><td colspan="1" rowspan="1"><p>Lasts</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>person 0.8 m ahead</p>
+</td><td colspan="1" rowspan="1"><p>STOP_REQUESTED</p>
+</td><td colspan="1" rowspan="1"><p>PERSON_IN_PROTECTIVE_ENVELOPE</p>
+</td><td colspan="1" rowspan="1"><p>while present</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>obstacle 0.8 m ahead</p>
+</td><td colspan="1" rowspan="1"><p>STOP_REQUESTED</p>
+</td><td colspan="1" rowspan="1"><p>OBSTACLE_IN_PROTECTIVE_ENVELOPE</p>
+</td><td colspan="1" rowspan="1"><p>while present</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>one stale frame</p>
+</td><td colspan="1" rowspan="1"><p>INDETERMINATE</p>
+</td><td colspan="1" rowspan="1"><p>OBSERVATION_STALE</p>
+</td><td colspan="1" rowspan="1"><p>1 step</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>localization lost</p>
+</td><td colspan="1" rowspan="1"><p>REJECT</p>
+</td><td colspan="1" rowspan="1"><p>LOCALIZATION_INVALID</p>
+</td><td colspan="1" rowspan="1"><p>until fixed</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>emergency stop</p>
+</td><td colspan="1" rowspan="1"><p>STOP_REQUESTED</p>
+</td><td colspan="1" rowspan="1"><p>EMERGENCY_LATCHED</p>
+</td><td colspan="1" rowspan="1"><p>until an operator clears it</p>
+</td></tr>
+</table>
+<p>To add a fault, add one row, for example a person 3 m ahead with <code>Verdict::PERMIT</code>, and check the result.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="The latch and the operator" duration="5">
+        <p>The emergency latch never times out. It holds for 20 steps here, and the program asserts that. <code>clear_emergency()</code> is the operator action, and it appears in the event log, which becomes evidence.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Replay" duration="5">
+        <p>Two runs with the same injections at the same steps must produce identical verdicts and reason codes. This is the property that <code>zg-cli replay</code> and the dashboard&#39;s <strong>Replay check</strong> rely on.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Also try it in the dashboard" duration="5">
+        <pre><code language="language-powershell" class="language-powershell">.\build\host-release\apps\zg-dashboard\zg-dashboard.exe
+</code></pre>
+<p>Open http://127.0.0.1:8765/. Load <strong>Clear corridor</strong>, click <strong>Run</strong>, choose <strong>Place person</strong> and click in front of the robot. The verdict turns to STOP, and the timeline records the injection.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check your work" duration="3">
+        <pre><code language="language-powershell" class="language-powershell">pwsh codelabs/assess.ps1                # grades your starter code
+pwsh codelabs/assess.ps1 -Solutions     # grades the shipped solution
+</code></pre>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p>Your starter ends with <code>ZG-LAB05 PASS</code>. The unmodified starter ends with <code>ZG-LAB05 FAIL</code>.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

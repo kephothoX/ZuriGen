@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-01-native-ipc",
+  "duration": 61,
+  "title": "ZuriGen Lab 01: QNX native message passing",
+  "authors": "Kephotho Solutions",
+  "summary": "Write a small QNX service that answers “may the robot drive at this speed?”. It must reject malformed, replayed and unknown requests without ever crashing.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-01-native-ipc.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "qnxos"
+  ],
+  "tags": [
+    "beginner"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-01-native-ipc"
+}

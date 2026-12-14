@@ -1,0 +1,124 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 09: Who is asking? Client identity and operator authorization</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-09-client-identity"
+                  title="ZuriGen Lab 09: Who is asking? Client identity and operator authorization"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> let only members of an operator group clear a latch, and refuse everyone else with <code>EPERM</code>. <strong>Level:</strong> advanced. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM), as root. <strong>What you will write:</strong> one function in <code>starter/lab09_identity.cpp</code>: <code>is_operator(scoid)</code> (TODO 1). <strong>Files: </strong><code>starter/lab09_identity.cpp</code> (you edit this), <code>solution/lab09_identity.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/09-client-identity" target="_blank">codelabs/09-client-identity</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: the kernel knows who sent a message" duration="13">
+        <p>Nothing inside a message can be trusted to say who sent it. The kernel can tell you: <code>MsgReceive</code> fills in an <code>_msg_info</code> whose <code>scoid</code> names the sender, and <code>ConnectClientInfo(scoid, &info, ngroups)</code> returns that sender&#39;s process id, user id, group id and supplementary groups. <code>zg-agent</code> asks this for every RESET. Only a process in the operator group may clear an emergency-stop latch. A RESET names the robots it clears (<code>robots=robot-02</code>), and only those are cleared. Anyone else gets <code>MsgError(rcvid, EPERM)</code>, which makes the client&#39;s <code>MsgSend</code> fail with <code>errno == EPERM</code>. The self-test checks that a non-operator can assert an E-STOP but cannot reset it, and that root without the operator group is refused too. Being root is not the same as being an operator.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the program" duration="11">
+        <p>The server is a single-threaded loop around <code>MsgReceive</code> (the <code>name_open</code> handshake is handled the same way as in lab 01). The program forks three clients one after another:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>#</p>
+</td><td colspan="1" rowspan="1"><p>Client</p>
+</td><td colspan="1" rowspan="1"><p>Expected</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>1</p>
+</td><td colspan="1" rowspan="1"><p>root, with group 3000 (the operator group) added</p>
+</td><td colspan="1" rowspan="1"><p>allowed</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>2</p>
+</td><td colspan="1" rowspan="1"><p>user and group 65534, no operator group</p>
+</td><td colspan="1" rowspan="1"><p><code>EPERM</code></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>3</p>
+</td><td colspan="1" rowspan="1"><p>root, with all supplementary groups removed</p>
+</td><td colspan="1" rowspan="1"><p><code>EPERM</code></p>
+</td></tr>
+<tr><td colspan="3" rowspan="1"><p>Each child exits 0 when it saw the outcome it expected, and the parent turns that into a check.</p>
+</td><td colspan="2" rowspan="1"></td><td colspan="1" rowspan="1"></td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run it, with a script or from Momentics" duration="13">
+        <p>You need a running QNX VM (<code>targets/qnx/momentics/start-vm.ps1</code>; build the image with <code>-SshIdent <your public key></code> so the script can log in). This lab is one program, so there is no server to start first. <strong>With the script.</strong> It builds with the Momentics CMake command, copies <code>lab09_identity</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 09 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 09 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab09_Identity</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use the <code>_Solution</code> configuration.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Make it fail, then fix it" duration="10">
+        <p>The starter&#39;s <code>is_operator</code> returns true for everybody, which is what a server that never checks looks like. On the test VM it printed:</p>
+<pre><code>[PASS] name_attach(zg-lab09)
+[FAIL] user 65534 is refused with EPERM  -- child exit 20
+[FAIL] root without the operator group is refused with EPERM  -- child exit 20
+ZG-LAB09 FAIL (2 failed check(s))
+</code></pre>
+<p>Write TODO 1: call <code>ConnectClientInfo(scoid, &ci, __NGROUPS_MAX)</code>; if it fails, answer false. Otherwise return true when <code>ci.cred.egid</code> or any of the first <code>ci.cred.ngroups</code> entries of <code>ci.cred.grouplist</code> equals the operator group (3000). The finished program prints <code>ZG-LAB09 PASS</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Think about it" duration="12">
+        <ul>
+<li>Refusing when the identity cannot be read (<code>ConnectClientInfo</code> fails) is the safe default. Compare with <code>authorize_reset</code> in <code>libs/transport</code>, which <code>zg-agent</code> calls.</li>
+<li>In the real agent the operator group id comes from the <code>--operator-gid</code> option; without it every RESET is refused.</li>
+<li>Anyone may assert an emergency stop, but it names the robots it is for, and an unknown robot ID refuses the whole message. Why is it safe to leave stopping open to every client? The site-wide STOP is the stop that means &#34;every robot&#34; and names none, and the agent checks who clears it exactly as it checks a reset. Why must clearing it be restricted while asserting it is not?</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p><code>run-qnx-lab.ps1 -Lab 09</code> (or the Momentics configuration, run as root) prints <code>ZG-LAB09 PASS</code> for your starter code.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

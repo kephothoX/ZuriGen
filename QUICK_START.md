@@ -384,8 +384,10 @@ Every lab has a README with numbered steps, a `starter/` folder you edit and a `
 compare with. A starter fails its check until you finish the TODOs. Start with
 `codelabs/00-environment/README.md`.
 
-You can follow a lab in three ways:
+You can follow a lab in four ways:
 
+- **Online.** Every lab is published as a step-by-step codelab at
+  <https://kephothox.github.io/ZuriGen/codelabs/>.
 - **Markdown.** Read the README in the lab folder.
 - **Web pages.** Open `codelabs/site/index.html` from disk, or start the dashboard and open
   `http://127.0.0.1:8765/codelabs/`. Each step is one page.

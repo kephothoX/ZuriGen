@@ -1,0 +1,25 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-12-capstone",
+  "duration": 183,
+  "title": "ZuriGen Lab 12: Capstone: add a safety rule end to end",
+  "authors": "Kephotho Solutions",
+  "summary": "Read the whole ZuriGen codebase from the domain types up to the dashboard, then add one new safety rule yourself and follow it through every layer it touches.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-12-capstone.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical"
+  ],
+  "tags": [
+    "advanced"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-12-capstone"
+}

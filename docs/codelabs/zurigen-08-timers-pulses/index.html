@@ -1,0 +1,123 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 08: Timers and pulses: a software watchdog</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-08-timers-pulses"
+                  title="ZuriGen Lab 08: Timers and pulses: a software watchdog"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> deliver a periodic timer as a pulse and use it to detect that a controller has gone quiet. <strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). <strong>What you will write:</strong> two things in <code>starter/lab08_watchdog.cpp</code>: arm the timer (TODO 1) and decide when the watchdog has expired (TODO 2). <strong>Files: </strong><code>starter/lab08_watchdog.cpp</code> (you edit this), <code>solution/lab08_watchdog.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/08-timers-pulses" target="_blank">codelabs/08-timers-pulses</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: pulses and timers" duration="19">
+        <p>A <strong>pulse</strong> is the smallest QNX message: a code and one value. The sender does not wait and nobody replies. A POSIX timer can deliver a pulse to a channel (<code>SIGEV_PULSE_INIT</code> plus <code>timer_create</code>), so a server can handle clock ticks in the same <code>MsgReceive</code> loop as client messages. <code>zg-agent</code> does this: a periodic pulse drives its watchdog, which latches the emergency stop for a robot when that robot&#39;s controller stops sending. The agent keeps one watchdog clock per robot ID, so one silent robot is latched while the others carry on. The self-test checks it (&#34;silent controller -&gt; STOP_REQUESTED (watchdog)&#34;, and &#34;silent robot-b tripped its own watchdog&#34; for two robots at once). The pieces in this lab:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Call</p>
+</td><td colspan="1" rowspan="1"><p>Role</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>timer_create(CLOCK_MONOTONIC, &ev, &timer)</code></p>
+</td><td colspan="1" rowspan="1"><p>makes a timer whose expiry sends the pulse described by <code>ev</code></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>timer_settime(timer, 0, &its, nullptr)</code></p>
+</td><td colspan="1" rowspan="1"><p>arms it: <code>it_value</code> is the first expiry, <code>it_interval</code> the period</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>MsgSendPulse(coid, prio, code, value)</code></p>
+</td><td colspan="1" rowspan="1"><p>sends a pulse by hand (the feeder uses it for the &#34;I am alive&#34; kicks)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>MsgReceive</code> returning 0</p>
+</td><td colspan="1" rowspan="1"><p>means a pulse arrived; the code is in <code>pulse.code</code></p>
+</td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the program" duration="8">
+        <p>One process, three parts: a timer that should send a TICK pulse every 10 ms, a feeder thread that sends KICK pulses every 20 ms for about 300 ms and then stops, and the main loop. The main loop remembers the time of the last KICK. The watchdog must trip when more than 100 ms have passed since then, and not before. The loop wakes up every 50 ms even if nothing arrives and gives up after 2 seconds, so a broken timer can never hang the program.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run it, with a script or from Momentics" duration="11">
+        <p>You need a running QNX VM (<code>targets/qnx/momentics/start-vm.ps1</code>; build the image with <code>-SshIdent <your public key></code> so the script can log in). This lab is one program, so there is no server to start first. <strong>With the script.</strong> It builds with the Momentics CMake command, copies <code>lab08_watchdog</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 08 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 08 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab08_Watchdog</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use the <code>_Solution</code> configuration.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Make it fail, then fix it" duration="14">
+        <p>The unmodified starter never arms the timer and never trips. On the test VM it printed:</p>
+<pre><code>ticks=0  last kick at +295 ms  tripped at +-1 ms  silence=-1 ms
+[FAIL] the timer delivered about one pulse per 10 ms (at least 20 ticks)  -- ticks=0
+[FAIL] the watchdog tripped once the kicks stopped
+ZG-LAB08 FAIL (3 failed check(s))
+</code></pre>
+<ol type="1">
+<li>TODO 1: fill <code>its</code> and call <code>timer_settime</code>. Run again: ticks now arrive, but the watchdog still never trips.</li>
+<li>TODO 2: return true from <code>watchdog_expired</code> when <code>now - last_kick</code> is greater than <code>limit_ms</code>. The finished program printed, on three runs in a row, <code>ticks=40  last kick at +294 ms  tripped at +400 ms  silence=106 ms</code> (the last kick may differ by a millisecond) and <code>ZG-LAB08 PASS</code>. The silence is a little more than 100 ms because the watchdog is only looked at when a pulse arrives, so its resolution is the tick period.</li>
+</ol>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Think about it" duration="6">
+        <ul>
+<li>Why does the check allow up to 300 ms of silence and not exactly 100 ms? A QEMU VM is a noisy machine; the margin keeps the lab from failing for reasons that have nothing to do with your code.</li>
+<li>What would happen if the controller sent its kick only at the very end of the limit? Try changing the feeder to <code>usleep(95 * 1000)</code>.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p><code>run-qnx-lab.ps1 -Lab 08</code> (or the Momentics configuration) prints <code>ZG-LAB08 PASS</code> for your starter code.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

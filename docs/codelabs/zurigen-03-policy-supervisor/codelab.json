@@ -1,0 +1,25 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-03-policy-supervisor",
+  "duration": 47,
+  "title": "ZuriGen Lab 03: The deterministic policy supervisor",
+  "authors": "Kephotho Solutions",
+  "summary": "See why the safety policy is a pure function, and watch every rule fire.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-03-policy-supervisor.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical"
+  ],
+  "tags": [
+    "beginner"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-03-policy-supervisor"
+}

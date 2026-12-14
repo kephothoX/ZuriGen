@@ -1,0 +1,25 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-06-evidence-replay",
+  "duration": 47,
+  "title": "ZuriGen Lab 06: Evidence integrity and replay",
+  "authors": "Kephotho Solutions",
+  "summary": "Understand the SHA-256 hash chain behind ZuriGen’s evidence files: what tampering it detects, where it reports the break, and what it can’t detect.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-06-evidence-replay.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical"
+  ],
+  "tags": [
+    "intermediate"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-06-evidence-replay"
+}

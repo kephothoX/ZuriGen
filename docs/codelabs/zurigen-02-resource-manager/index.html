@@ -1,0 +1,138 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 02: A read-only QNX resource manager</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-02-resource-manager"
+                  title="ZuriGen Lab 02: A read-only QNX resource manager"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> publish supervisor status as a file, <code>/dev/zglab/status</code>, that any program can read and no program can change. <strong>Level:</strong> beginner. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). <strong>What you will write:</strong> the two handlers in <code>starter/lab02_status_resmgr.cpp</code>, <code>on_open</code> and <code>on_read</code>. <strong>Files: </strong><code>starter/lab02_status_resmgr.cpp</code> (you edit this), <code>starter/lab02_check.cpp</code> (the check, complete), <code>solution/lab02_status_resmgr.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/02-resource-manager" target="_blank">codelabs/02-resource-manager</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: what a resource manager is" duration="16">
+        <p>In QNX, <code>open("/dev/zglab/status")</code> doesn&#39;t go to a kernel driver. The process manager looks up which process registered that path and forwards the request to it as a message. That process is a <strong>resource manager</strong>. It receives <code>_IO_CONNECT</code> (open), <code>_IO_READ</code>, <code>_IO_WRITE</code>, <code>_IO_CLOSE</code> and so on, and answers them. Clients use plain POSIX calls: <code>cat</code>, <code>open()</code> and <code>read()</code> just work.</p>
+<p>The resource-manager library handles the protocol. You provide only the handlers whose behaviour differs:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Call</p>
+</td><td colspan="1" rowspan="1"><p>Role</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>dispatch_create()</code></p>
+</td><td colspan="1" rowspan="1"><p>creates the channel and dispatch structure</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>iofunc_func_init()</code></p>
+</td><td colspan="1" rowspan="1"><p>fills in a default POSIX handler for every message</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>iofunc_attr_init(&attr, S_IFCHR | 0444, ...)</code></p>
+</td><td colspan="1" rowspan="1"><p>describes the &#34;file&#34;: a read-only character device</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>resmgr_attach(..., "/dev/zglab/status", ...)</code></p>
+</td><td colspan="1" rowspan="1"><p>claims the path</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>dispatch_block()</code> / <code>dispatch_handler()</code></p>
+</td><td colspan="1" rowspan="1"><p>receives a message and calls the right handler</p>
+</td></tr>
+</table>
+<p>This is not Linux FUSE. The kernel routes messages straight to the process, and the same mechanism serves every QNX driver.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the two handlers you will write" duration="12">
+        <ul>
+<li><strong><code>on_open</code></strong> must reject any open that asks for write access (<code>_IO_FLAG_WR</code>) with <code>EROFS</code>. Mode bits (<code>0444</code>) aren&#39;t enough on their own, because they don&#39;t stop <code>root</code>.</li>
+<li><strong><code>on_read</code></strong> must use the client&#39;s file offset (<code>ocb->offset</code>), so <code>cat</code> and 3-byte reads both work. It takes one snapshot of the text when a client starts at offset 0, so a reader never sees half-old, half-new values. It copies bytes to the client with <code>resmgr_msgwrite()</code> and reports the count with <code>_IO_SET_READ_NBYTES()</code>. Returning 0 bytes means end of file.</li>
+</ul>
+<p>The setup in <code>main()</code> and the status text (<code>render_status()</code>) are already written. In the starter, <code>on_open</code> lets writers in and <code>on_read</code> returns <code>ENOSYS</code>, so the check fails until you write both. The comments at TODO 1 and TODO 2 list the calls in order.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run it, with a script or from Momentics" duration="22">
+        <p>You need a running QNX VM (<code>targets/qnx/momentics/start-vm.ps1</code>; build the image with <code>-SshIdent <your public key></code> so the script can log in).</p>
+<p><strong>With the script.</strong> It builds with the Momentics CMake command, copies the programs to the VM, starts the resource manager, runs the check and always stops the resource manager again:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 02 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished resource manager (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 02 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then in <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong> run <code>ZG_Lab02_Status_Resmgr</code>, and while it runs, <code>ZG_Lab02_Check</code>. For the finished version use the <code>_Solution</code> pair. Stop the resource manager from the IDE when you are done.</p>
+<p>The check ends like this with the solution (the starter prints <code>ZG-LAB02 FAIL (6 failed check(s))</code>):</p>
+<pre><code>lab02 status
+uptime_ms=...
+reads=1
+writable=no
+== Each open gets a fresh snapshot
+[PASS] read counter advanced  -- reads 2 -&gt; 3
+== Small reads assemble the same text (offset handling)
+[PASS] 3-byte reads return a complete status
+== Clients cannot change anything
+[PASS] open for writing is refused  -- errno=Read-only file system
+ZG-LAB02 PASS (0 failed check(s))
+</code></pre>
+<p>On the target you can also try <code>cat /dev/zglab/status</code> while the resource manager runs. The boot image used by <code>pwsh targets/qnx/run-on-target.ps1</code> contains the solution programs; <code>evidence/qnx-run/console.log</code> shows its <code>ZG-LAB02 PASS</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="QNX notes" duration="4">
+        <ul>
+<li><strong>Fixed path. </strong><code>resmgr_attach</code> claims <code>/dev/zglab/status</code>. If an old copy is still running, stop it first (<code>slay lab02_status_resmgr</code> on the target).</li>
+<li><strong>No special client.</strong> The check uses only <code>open</code>, <code>read</code>, <code>write</code> and <code>close</code>. That is the point of a resource manager.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Compare with the real supervisor" duration="3">
+        <p><code>zg-agent</code> serves <code>/dev/zg/status</code> the same way, at a lower priority than its decision thread. Its status shows request counters, latency percentiles, deadline misses and watchdog trips. On the target, run <code>cat /dev/zg/status</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <p><code>run-qnx-lab.ps1 -Lab 02</code> prints <code>ZG-LAB02 PASS</code> for your starter code (or the Momentics check console does), and the endpoint can&#39;t be opened for writing.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

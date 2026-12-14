@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T17:26:09+03:00",
+  "id": "zurigen-13-run-and-drive",
+  "duration": 65,
+  "title": "ZuriGen Lab 13: Run and drive ZuriGen on QEMU",
+  "authors": "Kephotho Solutions",
+  "summary": "Write the two pieces of zg-drive that decide whether the simulated robot moves: the MsgSend() exchange with zg-agent, and the one-use permit.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-13-run-and-drive.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "qnxos"
+  ],
+  "tags": [
+    "intermediate"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-13-run-and-drive"
+}

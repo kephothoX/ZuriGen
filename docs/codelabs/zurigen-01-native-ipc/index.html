@@ -1,0 +1,155 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 01: QNX native message passing</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-01-native-ipc"
+                  title="ZuriGen Lab 01: QNX native message passing"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> write a small QNX service that answers &#34;may the robot drive at this speed?&#34;. It must reject malformed, replayed and unknown requests without ever crashing. <strong>Level:</strong> beginner. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). <strong>What you will write:</strong> three parts of the server loop in <code>starter/lab01_server.cpp</code>: the disconnect pulse, the validation of every request, and the replies. <strong>Files: </strong><code>lab01_protocol.hpp</code> (shared message format), <code>starter/lab01_server.cpp</code> (you edit this), <code>starter/lab01_client.cpp</code> (the check, complete), <code>solution/lab01_server.cpp</code> (peek only when stuck).</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/01-native-ipc" target="_blank">codelabs/01-native-ipc</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Background: how QNX message passing works" duration="11">
+        <p>QNX is a microkernel. Services such as drivers, file systems and our supervisor are ordinary processes, and they talk through <strong>synchronous message passing</strong>:</p>
+<pre><code>client                                   server
+  MsgSend(coid, req, reply) ───────►  MsgReceive(chid, buf)   ← server wakes up
+  (client is now REPLY-blocked)          ... validate, decide ...
+                            ◄────────  MsgReply(rcvid, reply)  or  MsgError(rcvid, errno)
+  MsgSend returns
+</code></pre>
+<ul>
+<li>The kernel copies the bytes directly from the client&#39;s buffer to the server&#39;s buffer. There is no queue in between, so the server works at the client&#39;s priority and nothing piles up.</li>
+<li><code>rcvid</code> identifies the blocked client. The server must answer each <code>rcvid</code> exactly once.</li>
+<li><code>MsgError(rcvid, EBADMSG)</code> makes the client&#39;s <code>MsgSend()</code> return <code>-1</code> with <code>errno == EBADMSG</code>. This is how a server says &#34;no&#34; without inventing an error format.</li>
+<li><strong>Pulses</strong> are tiny, non-blocking notifications, for example &#34;a client disconnected&#34;. <code>MsgReceive</code> returns <code>rcvid == 0</code> for them.</li>
+<li><code>name_attach("zg-lab01")</code> creates a channel and publishes it at <code>/dev/name/local/zg-lab01</code>. <code>name_open("zg-lab01")</code> finds it. <code>name_open</code> first sends a QNX <code>_IO_CONNECT</code> message, which the server must accept.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the protocol (
+lab01_protocol.hpp)" duration="3">
+        <p>Requests and replies are fixed-size structs: 16 bytes and 8 bytes, checked with <code>static_assert</code>. They contain no pointers and no strings, because raw bytes cross the process boundary. Our message types start at <code>0x2000</code>, so they can never be mistaken for QNX&#39;s own <code>_IO_*</code> messages.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Read the starter server (
+starter/lab01_server.cpp)" duration="11">
+        <p>The loop handles messages in a fixed order, and each step is commented in the code:</p>
+<ol type="1">
+<li><code>MsgReceive</code> into a union large enough for a request, a pulse or an I/O header.</li>
+<li><code>rcvid == 0</code>: a pulse. On <code>_PULSE_CODE_DISCONNECT</code>, free the connection. <strong>(TODO 1)</strong></li>
+<li>QNX I/O messages: accept <code>_IO_CONNECT</code> (sent by <code>name_open</code>) and refuse the rest. This part is done for you.</li>
+<li><strong>Validate before trusting any field. </strong><code>info.srcmsglen</code>, the number of bytes the client sent, must be exactly <code>sizeof(Request)</code>. Then the version and the reserved field must be correct. <strong>(TODO 2)</strong></li>
+<li>Decide and reply. Reject speed above 600 mm/s, and reject any sequence number that isn&#39;t greater than the last one. <strong>(TODO 3)</strong></li>
+</ol>
+<p>Until you finish the TODOs the starter answers every request with <code>MsgError(rcvid, ENOSYS)</code>, so the client fails quickly instead of waiting forever. Ask yourself what would happen if TODO 2 checked <code>info.msglen</code> (bytes received) instead of <code>info.srcmsglen</code> (bytes sent). The answer is at the end of this README.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Write the three TODOs" duration="2">
+        <p>Edit <code>starter/lab01_server.cpp</code>. The comments at each TODO list exactly what to call and which errno to use. Build it once to catch typing mistakes (the commands in Step 4 do this for you).</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run it, with a script or from Momentics" duration="19">
+        <p>You need a running QNX VM. <code>targets/qnx/momentics/start-vm.ps1</code> starts one; to let the script below log in, build the image with <code>-SshIdent <your public key></code>.</p>
+<p><strong>With the script.</strong> It builds with the same CMake command Momentics uses, copies the programs to the VM, starts the server, runs the client and always stops the server again:</p>
+<pre><code language="language-powershell" class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 01 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished server (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 01 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+</code></pre>
+<p>Use the SSH port your VM was started with. The script exits with 0 and prints <code>RESULT lab 01 (...): PASS</code> only when the client printed <code>ZG-LAB01 PASS</code>.</p>
+<p><strong>With Momentics.</strong> Import the shared run configurations once (see <code>codelabs/momentics/README.md</code>), then:</p>
+<ol type="1">
+<li>Build the project.</li>
+<li><strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>, choose <code>ZG_Lab01_Server</code> and click Run. The server keeps running.</li>
+<li>Run <code>ZG_Lab01_Client</code>. Its console shows the checks and ends with <code>ZG-LAB01 PASS</code> or <code>ZG-LAB01 FAIL</code>.</li>
+<li>For the finished server use <code>ZG_Lab01_Server_Solution</code> followed by <code>ZG_Lab01_Client_Solution</code>.</li>
+</ol>
+<p>The client is the assessment. With the solution you should see:</p>
+<pre><code>== Normal requests
+[PASS] 0.40 m/s is permitted  -- verdict=0
+[PASS] 0.90 m/s is rejected  -- verdict=1
+== Replay protection
+[PASS] re-sending sequence 4 is rejected  -- verdict=2
+== Malformed messages fail closed (and do not crash the server)
+[PASS] short message (8 of 16 bytes)  -- errno=Bad message
+[PASS] unknown protocol version  -- errno=Protocol error
+[PASS] server still answers after bad input  -- verdict=0
+...
+ZG-LAB01 PASS (0 failed check(s))
+</code></pre>
+<p>Before you write anything, the starter prints <code>ZG-LAB01 FAIL (15 failed check(s))</code>.</p>
+<p>The boot image used by <code>pwsh targets/qnx/run-on-target.ps1</code> contains the solution programs, so <code>Select-String -Path evidence/qnx-run/console.log -Pattern 'LAB01'</code> shows the solution&#39;s result there.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="QNX notes" duration="5">
+        <ul>
+<li><strong>Fixed names. </strong><code>name_attach("zg-lab01")</code> claims one name. Only one server can own it at a time, so a second copy fails with <code>name_attach: File exists</code>. If a run is interrupted, stop the old server first (<code>slay lab01_server</code> on the target).</li>
+<li><strong><code>/dev/name/local</code></strong><strong>.</strong> Names registered with <code>name_attach</code> show up as files under <code>/dev/name/local/</code>. On the target, <code>ls /dev/name/local</code> lists <code>zg-lab01</code> while the server runs, and the name is gone once the server has stopped. <code>name_open</code> looks the name up there.</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Experiment" duration="4">
+        <p>Change <code>kMaxSpeedMmPerS</code> or remove the <code>srcmsglen</code> check, re-run the lab, and watch which checks fail. Restore the file afterwards. The real supervisor (<code>targets/qnx/agent/src/main.cpp</code>) uses the same structure, with four additions: a CRC, a periodic watchdog pulse, SCHED_FIFO priorities, and a robot ID in every request, so that it can keep separate state (latch, permit sequence, watchdog) for each robot it serves.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="3">
+        <p><code>pwsh codelabs/run-qnx-lab.ps1 -Lab 01 ...</code> prints <code>ZG-LAB01 PASS</code> for your starter code, or the Momentics client console does. <em>Answer: </em><code>msglen</code> is capped at the receive-buffer size, so a 64-byte message would look like 16 valid bytes and its extra data would be silently ignored. <code>srcmsglen</code> reveals the oversized message.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>
