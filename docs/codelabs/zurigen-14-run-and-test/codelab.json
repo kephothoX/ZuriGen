@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-14T18:37:30+03:00",
+  "id": "zurigen-14-run-and-test",
+  "duration": 63,
+  "title": "ZuriGen Lab 14: Run and test ZuriGen, step by step",
+  "authors": "Kephotho Solutions",
+  "summary": "Get ZuriGen onto your computer, build it, run its tests, and watch the safety supervisor stop and release simulated robots, with nothing assumed beyond being able to open a terminal.",
+  "source": "C:\\Users\\kephotho\\Devpost\\ZuriGen\\codelabs\\claat\\zurigen-14-run-and-test.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "robotics\u0026medical",
+    "gettingstarted"
+  ],
+  "tags": [
+    "beginner"
+  ],
+  "feedback": "https://github.com/kephothoX/ZuriGen/issues",
+  "url": "zurigen-14-run-and-test"
+}

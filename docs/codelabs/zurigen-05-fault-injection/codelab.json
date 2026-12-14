@@ -3,7 +3,7 @@
   "format": "html",
   "prefix": "https://storage.googleapis.com",
   "mainga": "UA-49880327-14",
-  "updated": "2026-12-14T17:26:09+03:00",
+  "updated": "2026-12-14T18:37:30+03:00",
   "id": "zurigen-05-fault-injection",
   "duration": 64,
   "title": "ZuriGen Lab 05: Fault injection and fail-closed behaviour",

@@ -1,0 +1,282 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>ZuriGen Lab 14: Run and test ZuriGen, step by step</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14"></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  id="zurigen-14-run-and-test"
+                  title="ZuriGen Lab 14: Run and test ZuriGen, step by step"
+                  environment="web"
+                  feedback-link="https://github.com/kephothoX/ZuriGen/issues">
+    
+      <google-codelab-step label="Overview" duration="3">
+        <p><strong>Goal:</strong> get ZuriGen onto your computer, build it, run its tests, and watch the safety supervisor stop and release simulated robots, with nothing assumed beyond being able to open a terminal.</p>
+<p><strong>Level:</strong> newcomer. <strong>Time:</strong> about 60 minutes (plus downloads). <strong>Runs on:</strong> Windows 11. The QNX part at the end is optional.</p>
+<p><strong>What you will do:</strong> run commands and look at what they print. You don&#39;t write any code. A checker, <code>check-run-and-test.ps1</code>, confirms at the end that you did each part.</p>
+<p><strong>Files:</strong> this README, the checker, and a <code>work\</code> folder that you create in step 7.</p>
+<p>ZuriGen is a simulation. Nothing in this lab, or anywhere in ZuriGen, controls a physical robot.</p>
+<h2 is-upgraded>Get the code</h2>
+<p>Every ZuriGen lab works on a copy of the ZuriGen repository:</p>
+<pre><code language="language-bash" class="language-bash">git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p>This lab&#39;s files are in <a href="https://github.com/kephothoX/ZuriGen/tree/main/codelabs/14-run-and-test" target="_blank">codelabs/14-run-and-test</a>. New to ZuriGen? Start with <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> and the <a href="https://github.com/kephothoX/ZuriGen/blob/main/QUICK_START.md" target="_blank">quick start</a>.</p>
+<p>ZuriGen is a simulation: nothing in these labs controls a physical robot.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="What you are about to run" duration="7">
+        <p>ZuriGen is a <strong>safety supervisor</strong> for hospital delivery robots. Before a robot takes each half-metre step, it asks the supervisor, and the supervisor answers with one of four verdicts:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Verdict</p>
+</td><td colspan="1" rowspan="1"><p>Meaning</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>PERMIT</strong></p>
+</td><td colspan="1" rowspan="1"><p>Take this one step.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>STOP</strong></p>
+</td><td colspan="1" rowspan="1"><p>A person or an obstacle is in the way, or a stop button has been pressed.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>REJECT</strong></p>
+</td><td colspan="1" rowspan="1"><p>The move isn&#39;t allowed at all, for example into a restricted area.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>UNKNOWN</strong></p>
+</td><td colspan="1" rowspan="1"><p>The supervisor can&#39;t tell whether the move is safe, so it isn&#39;t.</p>
+</td></tr>
+</table>
+<p>It can supervise several robots at once. A person in one robot&#39;s path stops only that robot. An <strong>emergency stop</strong> halts only the robots it names. A <strong>site-wide STOP</strong> halts every robot, and only an operator can clear it.</p>
+<p>In this lab you&#39;ll build ZuriGen, run its automated tests, watch the robots in the dashboard, run scenarios from the command line, and, if you like, run it on QNX 8.0 in a virtual machine.</p>
+<p>You&#39;ll type commands into <strong>PowerShell</strong>. To open it, press the Windows key, type <code>PowerShell</code>, and press Enter. Each block of commands in this lab can be pasted in one go.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Install the tools" duration="7">
+        <p>You need four things. If you already have one, skip it.</p>
+<ol type="1">
+<li><strong>Git</strong>, to download the code: install it from &lt;https://git-scm.com/download/win&gt; with the default options.</li>
+<li><strong>MSYS2</strong>, which provides the C++ compiler: install it from &lt;https://www.msys2.org/&gt; into the default folder <code>C:\msys64</code>. Then open the <strong>MSYS2 UCRT64</strong> shell from the Start menu and run:<pre><code language="language-sh" class="language-sh">pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+</code></pre>
+Press Enter to accept the defaults, and <code>Y</code> when asked. Close the MSYS2 window when it finishes.</li>
+<li><strong>CMake 3.25 or newer</strong> for Windows, from &lt;https://cmake.org/download/&gt;. During installation, choose <strong>Add CMake to the system PATH</strong>.</li>
+<li><strong>Python 3</strong>, from &lt;https://www.python.org/downloads/&gt;. Tick <strong>Add python.exe to PATH</strong>.</li>
+</ol>
+<p>You don&#39;t need to add MSYS2 to your PATH. ZuriGen&#39;s build finds <code>C:\msys64\ucrt64\bin</code> by itself.</p>
+<p>Close PowerShell and open a new one, so it sees the new programs. Then check each one:</p>
+<pre><code language="language-powershell" class="language-powershell">git --version
+cmake --version
+python --version
+Test-Path C:\msys64\ucrt64\bin\g++.exe
+</code></pre>
+<p>You should see a version number for each of the first three (CMake must say 3.25 or higher), and <code>True</code> for the last line. If a command says it isn&#39;t recognized, that program isn&#39;t on your PATH: reinstall it with the PATH option ticked, then open a new PowerShell.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Get the code" duration="2">
+        <p>Pick a folder for your projects, then download ZuriGen into it:</p>
+<pre><code language="language-powershell" class="language-powershell">cd $HOME
+git clone https://github.com/kephothoX/ZuriGen.git
+cd ZuriGen
+</code></pre>
+<p><code>git clone</code> prints a few lines ending with something like <code>Resolving deltas: 100%</code>. You now have a <code>ZuriGen</code> folder, and PowerShell is inside it. <strong>Every command from here on is run from this folder.</strong> If you open a new PowerShell later, start with <code>cd $HOME\ZuriGen</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build it" duration="4">
+        <pre><code language="language-powershell" class="language-powershell">cmake --preset host-release
+cmake --build --preset host-release
+</code></pre>
+<p>The first command <strong>configures</strong> the build. It checks your compiler and, the first time, downloads GoogleTest, the test framework, so it needs an internet connection once. It ends with <code>-- Build files have been written to: .../build/host-release</code>.</p>
+<p>The second command <strong>builds</strong> everything: the libraries, the dashboard, the command-line tool, the labs and the tests. It prints lines like <code>[57/312] Building CXX object ...</code> and takes a few minutes the first time. It should end without any line containing <code>error</code> or <code>warning</code>.</p>
+<p>Everything you build lands in <code>build\host-release\</code>. If something goes badly wrong and you want to start again, delete that folder and repeat this step.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run the tests" duration="4">
+        <pre><code language="language-powershell" class="language-powershell">ctest --test-dir build/host-release
+</code></pre>
+<p>This runs every automated test: the safety rules, the geometry, the evidence log, the message format, the simulator, the dashboard and the labs. Each test prints one line, and the run ends with:</p>
+<pre><code>100% tests passed, 0 tests failed out of 410
+</code></pre>
+<p>The exact number grows as tests are added. What matters is <code>0 tests failed</code>.</p>
+<p>If a test fails, the summary lists it by name. To see why, run just the failures again with their output:</p>
+<pre><code language="language-powershell" class="language-powershell">ctest --test-dir build/host-release --rerun-failed --output-on-failure
+</code></pre>
+<p>Run the full command once more (without <code>--rerun-failed</code>) before you go on, because the checker in step 9 looks at the last full run.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Watch the robots in the dashboard" duration="13">
+        <p>Start the dashboard:</p>
+<pre><code language="language-powershell" class="language-powershell">.\build\host-release\apps\zg-dashboard\zg-dashboard.exe
+</code></pre>
+<p>It prints the address it&#39;s listening on. Open <strong>&lt;http://127.0.0.1:8765/&gt;</strong> in your web browser. The dashboard only accepts connections from your own computer. Leave PowerShell open: closing it, or pressing Ctrl+C in it, stops the dashboard.</p>
+<p>You&#39;ll see a striped <strong>SIMULATION</strong> band, a hospital map in the middle, controls on the left and the <strong>Decision inspector</strong> on the right.</p>
+<h2 is-upgraded>A guided tour: five robots, three obstructed</h2>
+<ol type="1">
+<li>In the <strong>Preset</strong> list, choose <strong>Five robots, three obstructed</strong>. Read the <strong>Expect</strong> box under it.</li>
+<li>Click <strong>Load / Reset</strong>, then <strong>Run</strong>.</li>
+<li>Watch the map. A person and an obstacle appear in three of the five lanes. Those three robots get <strong>STOP</strong>, with the reason <code>PERSON_IN_PROTECTIVE_ENVELOPE</code> or <code>OBSTACLE_IN_PROTECTIVE_ENVELOPE</code>, and hold their position. The other two keep getting <strong>PERMIT</strong> and reach the delivery station.</li>
+<li>In the <strong>Decision inspector</strong>, look at each robot&#39;s row: its verdict, its reason, and its own <strong>E-stop</strong> button.</li>
+</ol>
+<p>That&#39;s the main idea of ZuriGen: each robot is judged on its own path, so trouble in one lane never stops the others.</p>
+<h2 is-upgraded>Try the two kinds of stop</h2>
+<ol type="1">
+<li>Click <strong>Load / Reset</strong> again and run for a few steps.</li>
+<li>Click one robot&#39;s <strong>E-stop</strong> button in the Decision inspector. Only that robot stops, with the reason <code>EMERGENCY_LATCHED</code>. The others carry on.</li>
+<li>Click <strong>Site-wide STOP</strong>. A banner appears, and every robot stops with the reason <code>SITE_STOP_ACTIVE</code>.</li>
+<li>Click <strong>Operator: clear site-wide STOP</strong>. The robots start again, except the one you e-stopped: its own emergency stop is still latched. Clearing one kind of stop never clears the other.</li>
+<li>Select that robot and click <strong>Clear emergency</strong> to release it.</li>
+</ol>
+<h2 is-upgraded>Make your own trouble</h2>
+<ul>
+<li>Click <strong>Place person</strong> or <strong>Place obstacle</strong>, then click a spot on the map in front of a robot.</li>
+<li>Try the <strong>Stale observation</strong> and <strong>Localization fault</strong> buttons, and watch the verdict turn to UNKNOWN or REJECT.</li>
+<li>Drag the <strong>Replay</strong> slider, or click a row in the <strong>Event timeline</strong>, to see exactly what the supervisor saw and decided at any earlier step.</li>
+<li>Click <strong>Verify chain</strong>. A green box saying <strong>Chain intact</strong> means the evidence log hasn&#39;t been changed.</li>
+</ul>
+<p><a href="https://github.com/kephothoX/ZuriGen/blob/main/SIMULATION.md" target="_blank">SIMULATION.md</a> describes every preset and control in detail. When you&#39;ve seen enough, press Ctrl+C in the PowerShell window to stop the dashboard.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Run scenarios from the command line" duration="6">
+        <p><code>zg-cli</code> runs the same supervisor without a browser. First make a folder for your results:</p>
+<pre><code language="language-powershell" class="language-powershell">New-Item -ItemType Directory -Force codelabs\14-run-and-test\work
+$cli = &#34;.\build\host-release\apps\zg-cli\zg-cli.exe&#34;
+</code></pre>
+<p><strong>Several robots at once.</strong> List the multi-robot scenarios, then run the five-robot one:</p>
+<pre><code language="language-powershell" class="language-powershell">&amp; $cli run-multi list
+&amp; $cli run-multi five-robots-three-stopped
+</code></pre>
+<p>The second command prints one line per robot. Three show <code>NOT ARRIVED ... STOP_REQUESTED</code>, two show <code>ARRIVED ... PERMIT</code>, and the last line is <code>MULTI RESULT: PASS</code>.</p>
+<p><strong>One scenario, with its evidence.</strong> Run the person-in-path scenario, writing its evidence file into your work folder, then check the file and turn it into a report:</p>
+<pre><code language="language-powershell" class="language-powershell">&amp; $cli run-scenario person-in-path --ticks 5 --out codelabs\14-run-and-test\work\person.jsonl
+&amp; $cli verify codelabs\14-run-and-test\work\person.jsonl
+&amp; $cli report codelabs\14-run-and-test\work\person.jsonl --format html --out codelabs\14-run-and-test\work\person.html
+start codelabs\14-run-and-test\work\person.html
+</code></pre>
+<ul>
+<li><code>run-scenario</code> ends with a decision summary showing <code>STOP_REQUESTED: 1</code>.</li>
+<li><code>verify</code> prints <code>PASS — chain intact, 3 events verified.</code> Every record in the file includes the hash of the one before it, so changing any record would break the chain.</li>
+<li><code>report</code> writes an HTML report, and <code>start</code> opens it in your browser.</li>
+</ul>
+<p>The other single-robot scenarios are <code>normal-delivery</code>, <code>restricted-zone</code>, <code>emergency-latched</code> and <code>stale-perception</code>. Try one or two.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Step 8 (optional) — Run it on QNX 8.0" duration="6">
+        <p>ZuriGen&#39;s supervisor is a native QNX 8.0 program. You can run it on QNX in a virtual machine, with one command, once two more things are installed:</p>
+<ul>
+<li><strong>The QNX SDP 8.0</strong>, with a free licence from &lt;https://www.qnx.com/getqnx&gt;, installed with the QNX Software Center into its default folder.</li>
+<li><strong>QEMU in WSL.</strong> In PowerShell, run <code>wsl --install -d Ubuntu-24.04</code> and restart if asked. Then, in the Ubuntu window, run <code>sudo apt update</code> and <code>sudo apt install -y qemu-system-x86</code>.</li>
+</ul>
+<p>Then, back in PowerShell in the ZuriGen folder:</p>
+<pre><code language="language-powershell" class="language-powershell">pwsh targets/qnx/run-on-target.ps1
+</code></pre>
+<p>It compiles ZuriGen for QNX, builds a QNX system image, boots it, runs the supervisor and its full self-test on QNX, and stops the virtual machine. It takes a few minutes. Look for these lines near the end:</p>
+<pre><code>QNX noname 8.0.0 ... x86pc x86_64
+ZG-SELFTEST RESULT: PASS (... passed, 0 failed)
+ZG-BOOT RESULT: PASS
+</code></pre>
+<p>The first line shows it really is QNX 8.0. The QNX console is saved in <code>evidence\qnx-run\console.log</code>.</p>
+<p>To go further on QNX, such as watching robots drive through the supervisor with <code>zg-drive</code>, see <a href="https://github.com/kephothoX/ZuriGen/blob/main/HOW_TO_RUN_ON_QEMU.md" target="_blank">HOW_TO_RUN_ON_QEMU.md</a> and Lab 13. To work in QNX Momentics IDE, see <a href="https://github.com/kephothoX/ZuriGen/blob/main/MOMENTICSIDE.md" target="_blank">MOMENTICSIDE.md</a>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Check your work" duration="3">
+        <pre><code language="language-powershell" class="language-powershell">pwsh codelabs/14-run-and-test/check-run-and-test.ps1
+</code></pre>
+<p>The checker looks at what you produced. It doesn&#39;t build or run anything itself. You should see:</p>
+<pre><code>[PASS] the build exists (zg-cli and zg-dashboard)
+[PASS] the full test suite ran and passed (... passed, 0 failed)
+[PASS] work\person.jsonl exists
+[PASS] its evidence chain verifies
+[PASS] it records a STOP for the person in the path
+[PASS] work\person.html report exists
+ZG-LAB14 PASS (0 failed check(s))
+</code></pre>
+<p>A <code>[FAIL]</code> line comes with a hint naming the step to redo. The QNX step is reported as information only, so skipping it doesn&#39;t count against you.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="When something goes wrong" duration="6">
+        <table>
+<tr><td colspan="1" rowspan="1"><p>What you see</p>
+</td><td colspan="1" rowspan="1"><p>What to do</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>'cmake' is not recognized</code> (or <code>git</code>, <code>python</code>)</p>
+</td><td colspan="1" rowspan="1"><p>Reinstall it with the &#34;add to PATH&#34; option, then open a new PowerShell.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>The configure step can&#39;t find a compiler</p>
+</td><td colspan="1" rowspan="1"><p>Check that <code>C:\msys64\ucrt64\bin\g++.exe</code> exists. If not, repeat step 2&#39;s <code>pacman</code> command.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>The configure step fails to download GoogleTest</p>
+</td><td colspan="1" rowspan="1"><p>Check your internet connection and run it again. It&#39;s needed only the first time.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>cannot open output file ... zg-dashboard.exe: Permission denied</code></p>
+</td><td colspan="1" rowspan="1"><p>The dashboard is still running. Press Ctrl+C in its window, then build again.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>The dashboard page doesn&#39;t load</p>
+</td><td colspan="1" rowspan="1"><p>Make sure <code>zg-dashboard.exe</code> is still running, and use the address it printed.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>A robot doesn&#39;t move on a PERMIT step</p>
+</td><td colspan="1" rowspan="1"><p>That&#39;s normal: a PERMIT issues a permit, and the robot moves on the next step.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>The checker says the test suite didn&#39;t run</p>
+</td><td colspan="1" rowspan="1"><p>Run <code>ctest --test-dir build/host-release</code> without any filter, then the checker again.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>run-on-target.ps1</code> can&#39;t find the SDP</p>
+</td><td colspan="1" rowspan="1"><p>Install the QNX SDP 8.0 into its default folder, or set <code>QNX_BASE</code> to where it is.</p>
+</td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Done when" duration="2">
+        <ul>
+<li><code>check-run-and-test.ps1</code> prints <code>ZG-LAB14 PASS</code>.</li>
+<li>You&#39;ve watched three of five robots stop while the other two keep moving, and seen a site-wide STOP halt every robot until an operator cleared it.</li>
+</ul>
+<p>Where next: <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/00-environment/README.md" target="_blank">Lab 00</a> checks your tools in more depth, and <a href="https://github.com/kephothoX/ZuriGen/blob/main/codelabs/01-native-ipc/README.md" target="_blank">Lab 01</a> starts the QNX labs, where you write the code yourself.</p>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

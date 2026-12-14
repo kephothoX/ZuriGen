@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 14: Step 10 — When something goes wrong - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="14-run-and-test/step-10.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 14</p><ol>
+<li data-page="14-run-and-test/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-01.html"><a href="step-01.html">Step 1 — What you are about to run</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-02.html"><a href="step-02.html">Step 2 — Install the tools</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-03.html"><a href="step-03.html">Step 3 — Get the code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-04.html"><a href="step-04.html">Step 4 — Build it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-05.html"><a href="step-05.html">Step 5 — Run the tests</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-06.html"><a href="step-06.html">Step 6 — Watch the robots in the dashboard</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-07.html"><a href="step-07.html">Step 7 — Run scenarios from the command line</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-08.html"><a href="step-08.html">Step 8 (optional) — Run it on QNX 8.0</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-09.html"><a href="step-09.html">Step 9 — Check your work</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-10.html"><a href="step-10.html">Step 10 — When something goes wrong</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 14: Run and test ZuriGen, step by step</p>
+<progress class="bar" value="11" max="12">Page 11 of 12</progress><p class="where">Page 11 of 12</p>
+<article>
+<h1>Step 10 — When something goes wrong</h1>
+<div class="table-wrap"><table>
+<thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><code>&#x27;cmake&#x27; is not recognized</code> (or <code>git</code>, <code>python</code>)</td><td>Reinstall it with the "add to PATH" option, then open a new PowerShell.</td></tr>
+<tr><td>The configure step can't find a compiler</td><td>Check that <code>C:\msys64\ucrt64\bin\g++.exe</code> exists. If not, repeat step 2's <code>pacman</code> command.</td></tr>
+<tr><td>The configure step fails to download GoogleTest</td><td>Check your internet connection and run it again. It's needed only the first time.</td></tr>
+<tr><td><code>cannot open output file … zg-dashboard.exe: Permission denied</code></td><td>The dashboard is still running. Press Ctrl+C in its window, then build again.</td></tr>
+<tr><td>The dashboard page doesn't load</td><td>Make sure <code>zg-dashboard.exe</code> is still running, and use the address it printed.</td></tr>
+<tr><td>A robot doesn't move on a PERMIT step</td><td>That's normal: a PERMIT issues a permit, and the robot moves on the next step.</td></tr>
+<tr><td>The checker says the test suite didn't run</td><td>Run <code>ctest --test-dir build/host-release</code> without any filter, then the checker again.</td></tr>
+<tr><td><code>run-on-target.ps1</code> can't find the SDP</td><td>Install the QNX SDP 8.0 into its default folder, or set <code>QNX_BASE</code> to where it is.</td></tr>
+</tbody></table></div>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-09.html">&larr; Back: Step 9 — Check your work</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

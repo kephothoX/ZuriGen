@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 14: Step 4 — Build it - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="14-run-and-test/step-04.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 14</p><ol>
+<li data-page="14-run-and-test/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-01.html"><a href="step-01.html">Step 1 — What you are about to run</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-02.html"><a href="step-02.html">Step 2 — Install the tools</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-03.html"><a href="step-03.html">Step 3 — Get the code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-04.html"><a href="step-04.html">Step 4 — Build it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-05.html"><a href="step-05.html">Step 5 — Run the tests</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-06.html"><a href="step-06.html">Step 6 — Watch the robots in the dashboard</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-07.html"><a href="step-07.html">Step 7 — Run scenarios from the command line</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-08.html"><a href="step-08.html">Step 8 (optional) — Run it on QNX 8.0</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-09.html"><a href="step-09.html">Step 9 — Check your work</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-10.html"><a href="step-10.html">Step 10 — When something goes wrong</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 14: Run and test ZuriGen, step by step</p>
+<progress class="bar" value="5" max="12">Page 5 of 12</progress><p class="where">Page 5 of 12</p>
+<article>
+<h1>Step 4 — Build it</h1>
+<pre><code class="language-powershell">cmake --preset host-release
+cmake --build --preset host-release</code></pre>
+<p>The first command <strong>configures</strong> the build. It checks your compiler and, the first time, downloads GoogleTest, the test framework, so it needs an internet connection once. It ends with <code>-- Build files have been written to: …/build/host-release</code>.</p>
+<p>The second command <strong>builds</strong> everything: the libraries, the dashboard, the command-line tool, the labs and the tests. It prints lines like <code>[57/312] Building CXX object …</code> and takes a few minutes the first time. It should end without any line containing <code>error</code> or <code>warning</code>.</p>
+<p>Everything you build lands in <code>build\host-release\</code>. If something goes badly wrong and you want to start again, delete that folder and repeat this step.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-03.html">&larr; Back: Step 3 — Get the code</a><a class="pager-link pager-next" rel="next" href="step-05.html">Next: Step 5 — Run the tests &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

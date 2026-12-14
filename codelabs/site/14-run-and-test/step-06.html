@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 14: Step 6 — Watch the robots in the dashboard - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="14-run-and-test/step-06.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 14</p><ol>
+<li data-page="14-run-and-test/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-01.html"><a href="step-01.html">Step 1 — What you are about to run</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-02.html"><a href="step-02.html">Step 2 — Install the tools</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-03.html"><a href="step-03.html">Step 3 — Get the code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-04.html"><a href="step-04.html">Step 4 — Build it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-05.html"><a href="step-05.html">Step 5 — Run the tests</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-06.html"><a href="step-06.html">Step 6 — Watch the robots in the dashboard</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-07.html"><a href="step-07.html">Step 7 — Run scenarios from the command line</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-08.html"><a href="step-08.html">Step 8 (optional) — Run it on QNX 8.0</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-09.html"><a href="step-09.html">Step 9 — Check your work</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-10.html"><a href="step-10.html">Step 10 — When something goes wrong</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 14: Run and test ZuriGen, step by step</p>
+<progress class="bar" value="7" max="12">Page 7 of 12</progress><p class="where">Page 7 of 12</p>
+<article>
+<h1>Step 6 — Watch the robots in the dashboard</h1>
+<p>Start the dashboard:</p>
+<pre><code class="language-powershell">.\build\host-release\apps\zg-dashboard\zg-dashboard.exe</code></pre>
+<p>It prints the address it's listening on. Open <strong>&lt;http://127.0.0.1:8765/&gt;</strong> in your web browser. The dashboard only accepts connections from your own computer. Leave PowerShell open: closing it, or pressing Ctrl+C in it, stops the dashboard.</p>
+<p>You'll see a striped <strong>SIMULATION</strong> band, a hospital map in the middle, controls on the left and the</p>
+<p><strong>Decision inspector</strong> on the right.</p>
+<h2>A guided tour: five robots, three obstructed</h2>
+<ol>
+<li>In the <strong>Preset</strong> list, choose <strong>Five robots, three obstructed</strong>. Read the <strong>Expect</strong> box under it.</li>
+<li>Click <strong>Load / Reset</strong>, then <strong>Run</strong>.</li>
+<li>Watch the map. A person and an obstacle appear in three of the five lanes. Those three robots get
+<strong>STOP</strong>, with the reason <code>PERSON_IN_PROTECTIVE_ENVELOPE</code> or <code>OBSTACLE_IN_PROTECTIVE_ENVELOPE</code>, and hold their position. The other two keep getting <strong>PERMIT</strong> and reach the delivery station.</li>
+<li>In the <strong>Decision inspector</strong>, look at each robot's row: its verdict, its reason, and its own
+<strong>E-stop</strong> button.</li>
+</ol>
+<p>That's the main idea of ZuriGen: each robot is judged on its own path, so trouble in one lane never stops the others.</p>
+<h2>Try the two kinds of stop</h2>
+<ol>
+<li>Click <strong>Load / Reset</strong> again and run for a few steps.</li>
+<li>Click one robot's <strong>E-stop</strong> button in the Decision inspector. Only that robot stops, with the reason <code>EMERGENCY_LATCHED</code>. The others carry on.</li>
+<li>Click <strong>Site-wide STOP</strong>. A banner appears, and every robot stops with the reason <code>SITE_STOP_ACTIVE</code>.</li>
+<li>Click <strong>Operator: clear site-wide STOP</strong>. The robots start again, except the one you e-stopped: its own emergency stop is still latched. Clearing one kind of stop never clears the other.</li>
+<li>Select that robot and click <strong>Clear emergency</strong> to release it.</li>
+</ol>
+<h2>Make your own trouble</h2>
+<ul>
+<li>Click <strong>Place person</strong> or <strong>Place obstacle</strong>, then click a spot on the map in front of a robot.</li>
+<li>Try the <strong>Stale observation</strong> and <strong>Localization fault</strong> buttons, and watch the verdict turn to UNKNOWN or REJECT.</li>
+<li>Drag the <strong>Replay</strong> slider, or click a row in the <strong>Event timeline</strong>, to see exactly what the supervisor saw and decided at any earlier step.</li>
+<li>Click <strong>Verify chain</strong>. A green box saying <strong>Chain intact</strong> means the evidence log hasn't been changed.</li>
+</ul>
+<p>SIMULATION.md describes every preset and control in detail. When you've seen enough, press Ctrl+C in the PowerShell window to stop the dashboard.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-05.html">&larr; Back: Step 5 — Run the tests</a><a class="pager-link pager-next" rel="next" href="step-07.html">Next: Step 7 — Run scenarios from the command line &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

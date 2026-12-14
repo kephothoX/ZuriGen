@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 14: Step 7 — Run scenarios from the command line - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="14-run-and-test/step-07.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 14</p><ol>
+<li data-page="14-run-and-test/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-01.html"><a href="step-01.html">Step 1 — What you are about to run</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-02.html"><a href="step-02.html">Step 2 — Install the tools</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-03.html"><a href="step-03.html">Step 3 — Get the code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-04.html"><a href="step-04.html">Step 4 — Build it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-05.html"><a href="step-05.html">Step 5 — Run the tests</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-06.html"><a href="step-06.html">Step 6 — Watch the robots in the dashboard</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-07.html"><a href="step-07.html">Step 7 — Run scenarios from the command line</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-08.html"><a href="step-08.html">Step 8 (optional) — Run it on QNX 8.0</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-09.html"><a href="step-09.html">Step 9 — Check your work</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/step-10.html"><a href="step-10.html">Step 10 — When something goes wrong</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="14-run-and-test/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 14: Run and test ZuriGen, step by step</p>
+<progress class="bar" value="8" max="12">Page 8 of 12</progress><p class="where">Page 8 of 12</p>
+<article>
+<h1>Step 7 — Run scenarios from the command line</h1>
+<p><code>zg-cli</code> runs the same supervisor without a browser. First make a folder for your results:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Force codelabs\14-run-and-test\work
+$cli = &quot;.\build\host-release\apps\zg-cli\zg-cli.exe&quot;</code></pre>
+<p><strong>Several robots at once.</strong> List the multi-robot scenarios, then run the five-robot one:</p>
+<pre><code class="language-powershell">&amp; $cli run-multi list
+&amp; $cli run-multi five-robots-three-stopped</code></pre>
+<p>The second command prints one line per robot. Three show <code>NOT ARRIVED … STOP_REQUESTED</code>, two show <code>ARRIVED … PERMIT</code>, and the last line is <code>MULTI RESULT: PASS</code>.</p>
+<p><strong>One scenario, with its evidence.</strong> Run the person-in-path scenario, writing its evidence file into your work folder, then check the file and turn it into a report:</p>
+<pre><code class="language-powershell">&amp; $cli run-scenario person-in-path --ticks 5 --out codelabs\14-run-and-test\work\person.jsonl
+&amp; $cli verify codelabs\14-run-and-test\work\person.jsonl
+&amp; $cli report codelabs\14-run-and-test\work\person.jsonl --format html --out codelabs\14-run-and-test\work\person.html
+start codelabs\14-run-and-test\work\person.html</code></pre>
+<ul>
+<li><code>run-scenario</code> ends with a decision summary showing <code>STOP_REQUESTED: 1</code>.</li>
+<li><code>verify</code> prints <code>PASS — chain intact, 3 events verified.</code> Every record in the file includes the hash of the one before it, so changing any record would break the chain.</li>
+<li><code>report</code> writes an HTML report, and <code>start</code> opens it in your browser.</li>
+</ul>
+<p>The other single-robot scenarios are <code>normal-delivery</code>, <code>restricted-zone</code>, <code>emergency-latched</code> and <code>stale-perception</code>. Try one or two.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-06.html">&larr; Back: Step 6 — Watch the robots in the dashboard</a><a class="pager-link pager-next" rel="next" href="step-08.html">Next: Step 8 (optional) — Run it on QNX 8.0 &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

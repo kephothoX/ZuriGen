@@ -498,6 +498,61 @@
           "title": "Check your work and finish"
         }
       ]
+    },
+    {
+      "id": "14",
+      "dir": "14-run-and-test",
+      "title": "Run and test ZuriGen, step by step",
+      "pages": [
+        {
+          "file": "14-run-and-test/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "14-run-and-test/step-01.html",
+          "title": "Step 1 \u2014 What you are about to run"
+        },
+        {
+          "file": "14-run-and-test/step-02.html",
+          "title": "Step 2 \u2014 Install the tools"
+        },
+        {
+          "file": "14-run-and-test/step-03.html",
+          "title": "Step 3 \u2014 Get the code"
+        },
+        {
+          "file": "14-run-and-test/step-04.html",
+          "title": "Step 4 \u2014 Build it"
+        },
+        {
+          "file": "14-run-and-test/step-05.html",
+          "title": "Step 5 \u2014 Run the tests"
+        },
+        {
+          "file": "14-run-and-test/step-06.html",
+          "title": "Step 6 \u2014 Watch the robots in the dashboard"
+        },
+        {
+          "file": "14-run-and-test/step-07.html",
+          "title": "Step 7 \u2014 Run scenarios from the command line"
+        },
+        {
+          "file": "14-run-and-test/step-08.html",
+          "title": "Step 8 (optional) \u2014 Run it on QNX 8.0"
+        },
+        {
+          "file": "14-run-and-test/step-09.html",
+          "title": "Step 9 \u2014 Check your work"
+        },
+        {
+          "file": "14-run-and-test/step-10.html",
+          "title": "Step 10 \u2014 When something goes wrong"
+        },
+        {
+          "file": "14-run-and-test/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
     }
   ]
 }

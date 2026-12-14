@@ -45,6 +45,7 @@ There are fourteen labs. The list lives in `codelabs/curriculum.json`; the Markd
 | 11  | advanced     | Latency and deadlines under CPU load               | QNX VM                        | `11-latency-under-load` |
 | 12  | capstone     | Add a safety rule end to end                       | your PC                       | `12-capstone`           |
 | 13  | intermediate | Run and drive ZuriGen on QEMU                      | QNX VM                        | `13-run-and-drive`      |
+| 14  | newbie       | Run and test ZuriGen, step by step                 | your PC (QNX optional)        | `14-run-and-test`       |
 
 Newcomers should start at 00 and go in order. If you already know C++ but not QNX, labs 01, 02 and 07 to 11 are the QNX path. Lab 13 is the one to take once a QNX VM is running and you want to see ZuriGen work on it: you write the `MsgSend()` exchange and the one-use permit of `zg-drive`, check them against two robots on one agent and a site-wide STOP, then drive the real agent (see [HOW_TO_RUN_ON_QEMU.md](HOW_TO_RUN_ON_QEMU.md)). The agent keeps separate state for each robot ID, and the check programs of labs 08, 09 and 13 touch that: a watchdog, a reset, the site-wide STOP (one message that stops every robot, cleared only by an operator) and a `MsgSend()` that must come back with the right robot's answer. The capstone assumes you have read the policy lab (03).
 

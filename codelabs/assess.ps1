@@ -42,7 +42,7 @@ $rows = @()
 foreach ($lab in $curriculum.labs) {
     $name = "{0} {1}" -f $lab.id, $lab.title
     $state = 'FAIL'
-    if ($lab.id -eq '00') {
+    if ($lab.script) {
         $out = & pwsh -NoProfile -File (Join-Path $PSScriptRoot $lab.script) -SkipBuild 2>&1
         $state = if (($out -join "`n") -match [regex]::Escape($lab.marker)) { 'PASS' } else { 'FAIL' }
     }

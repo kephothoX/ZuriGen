@@ -298,14 +298,14 @@ Press **Ctrl+C** in the terminal to stop QEMU. Working on a copy (`/tmp/zg.img`)
 
 ### zg-agent's options
 
-| Option               | Default | Meaning                                                                       |
-| -------------------- | ------- | ----------------------------------------------------------------------------- |
-| `--operator-gid G`   | none    | processes in group G may clear an emergency stop or the site-wide STOP; **without it, nobody can** |
-| `--watchdog-ms N`    | 500     | latch a robot's stop if its controller is silent this long                    |
-| `--forget-after-ms N` | 60000  | forget a silent robot that is not latched after this long (at least twice the watchdog) |
-| `--deadline-us N`    | 5000    | decisions slower than this are counted as deadline misses                     |
-| `--rt-prio N`        | 50      | the real-time priority every decision runs at, whatever the caller's priority |
-| `--evidence-dir DIR` | `/tmp`  | where the agent writes its evidence log                                       |
+| Option                | Default | Meaning                                                                                            |
+| --------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `--operator-gid G`    | none    | processes in group G may clear an emergency stop or the site-wide STOP; **without it, nobody can** |
+| `--watchdog-ms N`     | 500     | latch a robot's stop if its controller is silent this long                                         |
+| `--forget-after-ms N` | 60000   | forget a silent robot that is not latched after this long (at least twice the watchdog)            |
+| `--deadline-us N`     | 5000    | decisions slower than this are counted as deadline misses                                          |
+| `--rt-prio N`         | 50      | the real-time priority every decision runs at, whatever the caller's priority                      |
+| `--evidence-dir DIR`  | `/tmp`  | where the agent writes its evidence log                                                            |
 
 The boot image starts it with `--operator-gid 3000`. Asserting an emergency stop is open to every
 client, and so is asserting the site-wide STOP. Only _clearing_ an emergency stop or the site-wide STOP needs the operator group.
@@ -382,7 +382,9 @@ full table. Labs 01, 02 and 07 to 11 run on QNX in the virtual machine; the othe
 
 Every lab has a README with numbered steps, a `starter/` folder you edit and a `solution/` folder to
 compare with. A starter fails its check until you finish the TODOs. Start with
-`codelabs/00-environment/README.md`.
+`codelabs/00-environment/README.md`. If you've never built a project like this before, Lab 14,
+`codelabs/14-run-and-test/README.md`, walks through installing, building, testing and running ZuriGen
+one command at a time, with no code to write.
 
 You can follow a lab in four ways:
 
