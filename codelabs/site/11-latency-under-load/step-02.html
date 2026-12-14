@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 11: Step 2 — Run it, with a script or from Momentics - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="11-latency-under-load/step-02.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 11</p><ol>
+<li data-page="11-latency-under-load/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 11: Latency and deadlines under CPU load</p>
+<progress class="bar" value="3" max="6">Page 3 of 6</progress><p class="where">Page 3 of 6</p>
+<article>
+<h1>Step 2 — Run it, with a script or from Momentics</h1>
+<p>You need a running QNX VM (<code>targets/qnx/momentics/start-vm.ps1</code>; build the image with <code>-SshIdent &lt;your public key&gt;</code> so the script can log in). This lab is one program, so there is no server to start first.</p>
+<p><strong>With the script.</strong> It builds with the Momentics CMake command, copies <code>lab11_latency</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 11 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 11 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab11_Latency</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use the <code>_Solution</code> configuration.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-01.html">&larr; Back: Step 1 — Read the program</a><a class="pager-link pager-next" rel="next" href="step-03.html">Next: Step 3 — Make it fail, then fix it &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

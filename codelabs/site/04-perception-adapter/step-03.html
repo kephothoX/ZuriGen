@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 04: Step 3 — Read the fail-closed rule that matters most - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="04-perception-adapter/step-03.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 04</p><ol>
+<li data-page="04-perception-adapter/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-02.html"><a href="step-02.html">Step 2 — Write camera_frame()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-03.html"><a href="step-03.html">Step 3 — Read the fail-closed rule that matters most</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-04.html"><a href="step-04.html">Step 4 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-05.html"><a href="step-05.html">Step 5 — Optional: the same code on QNX</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 04: The perception adapter: detections to observations</p>
+<progress class="bar" value="4" max="7">Page 4 of 7</progress><p class="where">Page 4 of 7</p>
+<article>
+<h1>Step 3 — Read the fail-closed rule that matters most</h1>
+<p>In <code>ObservationBuilder::build</code>, a detection whose pixel can't be mapped makes the <strong>whole observation unhealthy</strong>. Consider the alternative: if the adapter silently dropped that detection, a person the camera can see would simply vanish. Failing closed turns "can't place it" into "can't say it's clear". The policy has the same rule as a second line of defence. Any detection that reaches it without a finite map position gives <code>INDETERMINATE</code> with <code>DETECTION_UNLOCALIZED</code>, because the envelope rule can't measure the distance to it.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-02.html">&larr; Back: Step 2 — Write camera_frame()</a><a class="pager-link pager-next" rel="next" href="step-04.html">Next: Step 4 — Experiment &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

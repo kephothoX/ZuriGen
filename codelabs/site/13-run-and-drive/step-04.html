@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 13: Step 4 — Drive the real agent with your code - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="13-run-and-drive/step-04.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 13</p><ol>
+<li data-page="13-run-and-drive/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-01.html"><a href="step-01.html">Step 1 — Read the pieces</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-02.html"><a href="step-02.html">Step 2 — Run the checks, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-04.html"><a href="step-04.html">Step 4 — Drive the real agent with your code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-05.html"><a href="step-05.html">Step 5 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 13: Run and drive ZuriGen on QEMU</p>
+<progress class="bar" value="5" max="7">Page 5 of 7</progress><p class="where">Page 5 of 7</p>
+<article>
+<h1>Step 4 — Drive the real agent with your code</h1>
+<p>The checks used a mock agent. Now put your two files into the real program. <code>targets/qnx/drive/src/agent_exchange.cpp</code> and <code>libs/drive/src/permit_gate.cpp</code> are the product versions of the same two functions (and the solution files are copies of them). Replace them with your versions, or copy your code over them, and rebuild:</p>
+<pre><code class="language-powershell">cmake --build &lt;your QNX build folder&gt; --target zg-drive zg-agent</code></pre>
+<p>Then follow HOW_TO_RUN_ON_QEMU.md to copy <code>zg-agent</code> and <code>zg-drive</code> to the target. On the target, in one terminal start the agent and in another drive it:</p>
+<pre><code>sudo ./zg-agent --evidence-dir /tmp --operator-gid 3000
+sudo ./zg-drive --scenario person-in-path --operator-gid 3000</code></pre>
+<p>Press <code>p</code> to put a person 2 m ahead of the robot and watch the verdict change to STOP_REQUESTED with <code>PERSON_IN_PROTECTIVE_ENVELOPE</code>. <code>e</code> sends an emergency stop for this robot only, <code>c</code> asks the agent to clear it, <code>x</code> sends the site-wide STOP for every robot, <code>z</code> asks the agent to clear the site-wide STOP (operators only), <code>q</code> quits. In a batch run the same thing looks like this (the first <code>c</code> clears the latch the previous run left behind):</p>
+<pre><code>./zg-drive --scenario person-in-path --keys 0:c --steps 60 --plain --fast --operator-gid 3000
+...
+STEP 005 pos=(4.5,7.5) zone=public-corridor verdict=STOP_REQUESTED moved=0 reasons=PERSON_IN_PROTECTIVE_ENVELOPE seq=9
+...
+ZG-DRIVE RESULT: MAX_STEPS steps=60 moved=5 last_verdict=STOP_REQUESTED reason=PERSON_IN_PROTECTIVE_ENVELOPE</code></pre>
+<p>The same scenario is the one the dashboard's Labs mode loads for this lab, so you can watch the robot stop in the browser too.</p>
+<p>Now run two robots through the agent, with your code:</p>
+<pre><code>./zg-drive --scenario robot-estop --keys 0:c@robot-01,0:c@robot-02 --steps 80 --plain --fast --operator-gid 3000 | grep ZG-DRIVE
+ZG-DRIVE ROBOT robot-01 arrived=1 moved=31 last_verdict=PERMIT reason=-
+ZG-DRIVE ROBOT robot-02 arrived=0 moved=6 last_verdict=STOP_REQUESTED reason=EMERGENCY_LATCHED
+ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=37 robots=2 arrived=1 last_verdict=STOP_REQUESTED reason=EMERGENCY_LATCHED</code></pre>
+<p>The emergency stop was sent for robot-02 only. robot-01 never noticed. Then run <code>cat /dev/zg/status</code>: it ends with one <code>robot id=...</code> line per robot, and only robot-02 shows <code>latched=1</code>.</p>
+<p>To see the other kind of stop, run five robots of which three are obstructed, set the site-wide STOP at step 30 and clear it at step 50:</p>
+<pre><code>./zg-drive --scenario five-robots-three-stopped --keys &quot;0:z,30:x,50:z&quot; --steps 80 --plain --fast --operator-gid 3000 | grep -E &quot;EVENT|ZG-DRIVE&quot;</code></pre>
+<p>Before step 30 only the three obstructed robots are stopped. After <code>x</code> every robot answers STOP_REQUESTED with <code>SITE_STOP_ACTIVE</code>. After <code>z</code> the two clear robots move again, and the obstructed ones stay stopped because the person and the obstacle are still there.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-03.html">&larr; Back: Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a><a class="pager-link pager-next" rel="next" href="step-05.html">Next: Step 5 — Think about it &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

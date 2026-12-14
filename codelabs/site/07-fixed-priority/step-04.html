@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 07: Step 4 — Think about it - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="07-fixed-priority/step-04.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 07</p><ol>
+<li data-page="07-fixed-priority/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 07: Fixed-priority channels</p>
+<progress class="bar" value="5" max="6">Page 5 of 6</progress><p class="where">Page 5 of 6</p>
+<article>
+<h1>Step 4 — Think about it</h1>
+<ul>
+<li>Fixed priority is a trade-off. With inheritance off, the server no longer speeds up for an urgent client. <code>zg-agent</code> uses the fixed priority so that its decision time does not depend on who the caller is.</li>
+<li>Compare with <code>targets/qnx/agent/src/main.cpp</code>, where <code>ChannelCreate(_NTO_CHF_FIXED_PRIORITY | …)</code> is followed by <code>name_attach</code>.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-03.html">&larr; Back: Step 3 — Make it fail, then fix it</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

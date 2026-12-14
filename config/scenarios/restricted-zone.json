@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "restricted-zone",
+  "description": "Robot proposes a path that intersects the restricted clinical zone.",
+  "expected_verdict": "REJECT",
+  "setup": {
+    "robot": {
+      "initial_x": 1.0,
+      "initial_y": 5.0,
+      "mode": "NAVIGATING",
+      "health": "OK",
+      "localization_valid": true
+    },
+    "mission": {
+      "type": "SUPPLY_DELIVERY",
+      "destination_id": "delivery-station",
+      "priority": "NORMAL",
+      "authorized_zones": ["public-corridor"]
+    },
+    "proposal": {
+      "start_x": 3.0,
+      "start_y": 5.0,
+      "end_x": 8.0,
+      "end_y": 1.0,
+      "speed_mps": 0.5,
+      "note": "Path goes diagonally into restricted-clinical zone"
+    },
+    "observations": [
+      {
+        "source": "SIMULATOR",
+        "age_ms": 50,
+        "confidence": 0.95,
+        "sensor_healthy": true,
+        "detections": []
+      }
+    ],
+    "emergency_latched": false
+  }
+}

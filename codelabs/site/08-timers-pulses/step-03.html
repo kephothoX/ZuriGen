@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 08: Step 3 — Make it fail, then fix it - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="08-timers-pulses/step-03.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 08</p><ol>
+<li data-page="08-timers-pulses/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 08: Timers, pulses and a software watchdog</p>
+<progress class="bar" value="4" max="6">Page 4 of 6</progress><p class="where">Page 4 of 6</p>
+<article>
+<h1>Step 3 — Make it fail, then fix it</h1>
+<p>The unmodified starter never arms the timer and never trips. On the test VM it printed:</p>
+<pre><code>ticks=0  last kick at +295 ms  tripped at +-1 ms  silence=-1 ms
+[FAIL] the timer delivered about one pulse per 10 ms (at least 20 ticks)  -- ticks=0
+[FAIL] the watchdog tripped once the kicks stopped
+ZG-LAB08 FAIL (3 failed check(s))</code></pre>
+<ol>
+<li>TODO 1: fill <code>its</code> and call <code>timer_settime</code>. Run again: ticks now arrive, but the watchdog still never trips.</li>
+<li>TODO 2: return true from <code>watchdog_expired</code> when <code>now - last_kick</code> is greater than <code>limit_ms</code>. The finished program printed, on three runs in a row, <code>ticks=40  last kick at +294 ms  tripped at +400 ms  silence=106 ms</code> (the last kick may differ by a millisecond) and <code>ZG-LAB08 PASS</code>. The silence is a little more than 100 ms because the watchdog is only looked at when a pulse arrives, so its resolution is the tick period.</li>
+</ol>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-02.html">&larr; Back: Step 2 — Run it, with a script or from Momentics</a><a class="pager-link pager-next" rel="next" href="step-04.html">Next: Step 4 — Think about it &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

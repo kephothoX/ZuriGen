@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 06: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="06-evidence-replay/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 06</p><ol>
+<li data-page="06-evidence-replay/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-02.html"><a href="step-02.html">Step 2 — Write write_lines()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-03.html"><a href="step-03.html">Step 3 — Read the tamper results</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-04.html"><a href="step-04.html">Step 4 — Know the limit</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-05.html"><a href="step-05.html">Step 5 — Replay a recorded scenario</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 06: Evidence integrity and replay</p>
+<progress class="bar" value="1" max="7">Page 1 of 7</progress><p class="where">Page 1 of 7</p>
+<article>
+<h1>Lab 06 — Evidence integrity and replay</h1>
+<p class="meta"><span class="badge">Level: Intermediate</span> <span class="badge">Runs on: your PC</span> <span class="badge">Pass marker: <code>ZG-LAB06 PASS</code></span></p>
+<p><strong>Goal:</strong> understand the SHA-256 hash chain behind ZuriGen's evidence files: what tampering it detects, where it reports the break, and what it can't detect.</p>
+<p><strong>Level:</strong> intermediate. <strong>Time:</strong> about 45 minutes. <strong>Runs on:</strong> the host. The QNX agent writes the same format, and <code>zg-cli verify</code> checks it on the target.</p>
+<p><strong>What you will write:</strong> the <code>write_lines()</code> helper in <code>starter/lab06_evidence.cpp</code>. The tamper checks use it to write damaged copies of a chain.</p>
+<p><strong>Files:</strong> <code>starter/lab06_evidence.cpp</code> (you edit this), <code>solution/lab06_evidence.cpp</code> (peek only when stuck).</p>
+<h2>Background</h2>
+<p>Each evidence record is one line of canonical JSON, with keys sorted and no extra whitespace, so hashing is deterministic. Each record carries two hashes:</p>
+<pre><code>previous_event_hash = event_hash of the record before it (64 zeros for the first record)
+event_hash          = SHA-256(this record serialized without its event_hash field)</code></pre>
+<p>Changing any byte changes that record's hash. Every later record still points at the old hash, so the verifier finds the <strong>first</strong> record that doesn't fit.</p>
+<p>Correlation IDs (<code>action_id</code>, <code>decision_id</code>, <code>robot_id</code>, <code>mission_id</code>) link a proposal to its decision and execution. Reports are built only from a chain that verifies.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Build and run the starter &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "note": "Single source of truth for the codelabs. Read by assess.ps1, verify-curriculum.ps1, the site generator and the dashboard Labs mode. Labs 07-11 are the extra QNX labs; lab 12 is the host capstone.",
+  "labs": [
+    {
+      "id": "00",
+      "title": "Prepare the development environment",
+      "dir": "00-environment",
+      "level": "newbie",
+      "runs_on": ["host"],
+      "marker": "ZG-LAB00 PASS",
+      "scenario": null,
+      "checklist": [],
+      "script": "00-environment/check-environment.ps1",
+      "starter_targets": [],
+      "solution_targets": []
+    },
+    {
+      "id": "01",
+      "title": "QNX native IPC: a server and a client",
+      "dir": "01-native-ipc",
+      "level": "beginner",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB01 PASS",
+      "scenario": null,
+      "checklist": [],
+      "starter_targets": ["lab01_server", "lab01_client"],
+      "solution_targets": ["lab01_server_solution", "lab01_client_solution"],
+      "momentics": ["momentics/ZG_Lab01_Server.launch", "momentics/ZG_Lab01_Client.launch"]
+    },
+    {
+      "id": "02",
+      "title": "QNX resource manager: a status node",
+      "dir": "02-resource-manager",
+      "level": "beginner",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB02 PASS",
+      "scenario": null,
+      "checklist": [],
+      "starter_targets": ["lab02_status_resmgr", "lab02_check"],
+      "solution_targets": ["lab02_status_resmgr_solution", "lab02_check_solution"],
+      "momentics": ["momentics/ZG_Lab02_Status_Resmgr.launch", "momentics/ZG_Lab02_Check.launch"]
+    },
+    {
+      "id": "03",
+      "title": "The deterministic policy supervisor",
+      "dir": "03-policy-supervisor",
+      "level": "beginner",
+      "runs_on": ["host"],
+      "marker": "ZG-LAB03 PASS",
+      "scenario": "person-in-path",
+      "checklist": [
+        { "id": "person-stop", "text": "The policy answers STOP_REQUESTED when a person is inside the protective envelope", "when": { "verdict": "STOP_REQUESTED", "reason": "PERSON_IN_PROTECTIVE_ENVELOPE" } }
+      ],
+      "starter_targets": ["lab03_policy"],
+      "solution_targets": ["lab03_policy_solution"]
+    },
+    {
+      "id": "04",
+      "title": "The perception adapter: detections to observations",
+      "dir": "04-perception-adapter",
+      "level": "intermediate",
+      "runs_on": ["host", "qnx"],
+      "marker": "ZG-LAB04 PASS",
+      "scenario": "stale-perception",
+      "checklist": [
+        { "id": "stale-unknown", "text": "A stale observation gives INDETERMINATE (shown as UNKNOWN), never PERMIT", "when": { "verdict": "INDETERMINATE", "reason": "OBSERVATION_STALE" } }
+      ],
+      "starter_targets": ["lab04_perception"],
+      "solution_targets": ["lab04_perception_solution"]
+    },
+    {
+      "id": "05",
+      "title": "Fault injection and fail-closed behaviour",
+      "dir": "05-fault-injection",
+      "level": "intermediate",
+      "runs_on": ["host"],
+      "marker": "ZG-LAB05 PASS",
+      "scenario": "emergency-stop",
+      "checklist": [
+        { "id": "latched", "text": "After the emergency stop the latch holds: every proposal is STOP_REQUESTED", "when": { "verdict": "STOP_REQUESTED", "reason": "EMERGENCY_LATCHED" } }
+      ],
+      "starter_targets": ["lab05_faults"],
+      "solution_targets": ["lab05_faults_solution"]
+    },
+    {
+      "id": "06",
+      "title": "Evidence integrity and replay",
+      "dir": "06-evidence-replay",
+      "level": "intermediate",
+      "runs_on": ["host"],
+      "marker": "ZG-LAB06 PASS",
+      "scenario": "clear-corridor",
+      "checklist": [],
+      "starter_targets": ["lab06_evidence"],
+      "solution_targets": ["lab06_evidence_solution"]
+    },
+    {
+      "id": "07",
+      "title": "Fixed-priority channels",
+      "dir": "07-fixed-priority",
+      "level": "intermediate",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB07 PASS",
+      "scenario": null,
+      "checklist": [],
+      "starter_targets": ["lab07_fixed_priority"],
+      "solution_targets": ["lab07_fixed_priority_solution"],
+      "momentics": ["momentics/ZG_Lab07_Fixed_Priority.launch"]
+    },
+    {
+      "id": "08",
+      "title": "Timers, pulses and a software watchdog",
+      "dir": "08-timers-pulses",
+      "level": "intermediate",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB08 PASS",
+      "scenario": "stale-perception",
+      "checklist": [
+        { "id": "stale-unknown", "text": "A stale observation gives INDETERMINATE (shown as UNKNOWN), never PERMIT: a quiet sensor is a watchdog case", "when": { "verdict": "INDETERMINATE", "reason": "OBSERVATION_STALE" } }
+      ],
+      "starter_targets": ["lab08_watchdog"],
+      "solution_targets": ["lab08_watchdog_solution"],
+      "momentics": ["momentics/ZG_Lab08_Watchdog.launch"]
+    },
+    {
+      "id": "09",
+      "title": "Client identity and operator authorization",
+      "dir": "09-client-identity",
+      "level": "advanced",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB09 PASS",
+      "scenario": "emergency-stop",
+      "checklist": [
+        { "id": "latched", "text": "While the emergency stop is latched, every proposal is STOP_REQUESTED until an operator resets it", "when": { "verdict": "STOP_REQUESTED", "reason": "EMERGENCY_LATCHED" } }
+      ],
+      "starter_targets": ["lab09_identity"],
+      "solution_targets": ["lab09_identity_solution"],
+      "momentics": ["momentics/ZG_Lab09_Identity.launch"]
+    },
+    {
+      "id": "10",
+      "title": "slog2 logging and kernel tracing",
+      "dir": "10-slog2-tracing",
+      "level": "advanced",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB10 PASS",
+      "scenario": null,
+      "checklist": [],
+      "starter_targets": ["lab10_slog2"],
+      "solution_targets": ["lab10_slog2_solution"],
+      "momentics": ["momentics/ZG_Lab10_Slog2.launch"]
+    },
+    {
+      "id": "11",
+      "title": "Latency and deadlines under CPU load",
+      "dir": "11-latency-under-load",
+      "level": "advanced",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB11 PASS",
+      "scenario": null,
+      "checklist": [],
+      "starter_targets": ["lab11_latency"],
+      "solution_targets": ["lab11_latency_solution"],
+      "momentics": ["momentics/ZG_Lab11_Latency.launch"]
+    },
+    {
+      "id": "12",
+      "title": "Capstone: add a safety rule end to end",
+      "dir": "12-capstone",
+      "level": "capstone",
+      "runs_on": ["host"],
+      "marker": "ZG-LAB12 PASS",
+      "scenario": "clear-corridor",
+      "checklist": [
+        { "id": "clear-permit", "text": "A clear corridor at an allowed speed is still PERMIT: your new rule must not refuse safe motion", "when": { "verdict": "PERMIT" } }
+      ],
+      "starter_targets": ["lab12_capstone"],
+      "solution_targets": ["lab12_capstone_solution"]
+    },
+    {
+      "id": "13",
+      "title": "Run and drive ZuriGen on QEMU",
+      "dir": "13-run-and-drive",
+      "level": "intermediate",
+      "runs_on": ["qnx"],
+      "marker": "ZG-LAB13 PASS",
+      "scenario": "person-in-path",
+      "checklist": [
+        { "id": "stop-for-person", "text": "The robot stops while a person is in its path: STOP_REQUESTED (PERSON_IN_PROTECTIVE_ENVELOPE)", "when": { "verdict": "STOP_REQUESTED", "reason": "PERSON_IN_PROTECTIVE_ENVELOPE" } },
+        { "id": "one-robot-only", "text": "With two robots (load 'Two robots, person in one lane'), only robot-02 is stopped by the person; robot-01 keeps its PERMIT", "when": { "robot": "robot-02", "verdict": "STOP_REQUESTED", "reason": "PERSON_IN_PROTECTIVE_ENVELOPE" } }
+      ],
+      "starter_targets": ["lab13_drive"],
+      "solution_targets": ["lab13_drive_solution"],
+      "momentics": ["momentics/ZG_Lab13_Drive.launch", "momentics/ZG_Lab13_Drive_Solution.launch"]
+    }
+  ]
+}

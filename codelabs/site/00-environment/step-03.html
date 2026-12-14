@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 00: Step 3 — Build and run on QNX once - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="00-environment/step-03.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 00</p><ol>
+<li data-page="00-environment/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/step-01.html"><a href="step-01.html">Step 1 — Run the environment check</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/step-02.html"><a href="step-02.html">Step 2 — Understand what you just checked</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/step-03.html"><a href="step-03.html">Step 3 — Build and run on QNX once</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 00: Prepare the development environment</p>
+<progress class="bar" value="4" max="5">Page 4 of 5</progress><p class="where">Page 4 of 5</p>
+<article>
+<h1>Step 3 — Build and run on QNX once</h1>
+<pre><code class="language-powershell">pwsh targets/qnx/run-on-target.ps1</code></pre>
+<p>This cross-compiles for QNX 8.0 x86_64, builds a bootable image with <code>mkqnximage</code>, boots it under QEMU and runs every on-target check. It takes about 3–5 minutes. Expect:</p>
+<pre><code>ZG-SELFTEST RESULT: PASS (111 passed, 0 failed)
+ZG-BOOT RESULT: PASS
+ON-TARGET RESULT: PASS</code></pre>
+<p>The serial console is saved to <code>evidence/qnx-run/console.log</code>. Labs 01 and 02 are graded from it.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-02.html">&larr; Back: Step 2 — Understand what you just checked</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

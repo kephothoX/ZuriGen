@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 01: Step 6 — Experiment - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="01-native-ipc/step-06.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 01</p><ol>
+<li data-page="01-native-ipc/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-01.html"><a href="step-01.html">Step 1 — Read the protocol (<code>lab01_protocol.hpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-02.html"><a href="step-02.html">Step 2 — Read the starter server (<code>starter/lab01_server.cpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-03.html"><a href="step-03.html">Step 3 — Write the three TODOs</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-04.html"><a href="step-04.html">Step 4 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-05.html"><a href="step-05.html">Step 5 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-06.html"><a href="step-06.html">Step 6 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 01: QNX native IPC: a server and a client</p>
+<progress class="bar" value="7" max="8">Page 7 of 8</progress><p class="where">Page 7 of 8</p>
+<article>
+<h1>Step 6 — Experiment</h1>
+<p>Change <code>kMaxSpeedMmPerS</code> or remove the <code>srcmsglen</code> check, re-run the lab, and watch which checks fail. Restore the file afterwards. The real supervisor (<code>targets/qnx/agent/src/main.cpp</code>) uses the same structure, with four additions: a CRC, a periodic watchdog pulse, SCHED_FIFO priorities, and a robot ID in every request, so that it can keep separate state (latch, permit sequence, watchdog) for each robot it serves.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-05.html">&larr; Back: Step 5 — QNX notes</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

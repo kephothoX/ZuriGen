@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ZuriGen MedAssist — Supervisor Dashboard (SIMULATION)</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/view.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+
+<body>
+  <!-- Always visible: this is a simulator, never a robot controller. -->
+  <div class="sim-band" role="note">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3 2 20h20L12 3z" />
+      <path d="M12 10v4M12 17h.01" />
+    </svg>
+    <strong id="banner-text">SIMULATION — NO PHYSICAL ROBOT CONTROL</strong>
+  </div>
+
+  <header class="appbar" role="banner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="8" />
+        <path d="M10 11h12L10 21h12" />
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">ZuriGen MedAssist</span>
+        <span class="brand-sub">Safety supervisor dashboard</span>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="chip-key">Target</span> <span id="target-identity">HOST SIMULATION</span></span>
+      <span class="chip"><span class="chip-key">Policy</span> <span id="policy-identity">—</span></span>
+      <button id="btn-labs" class="btn btn-small" type="button" aria-pressed="false" title="Show the codelab picker, steps and checklist">Labs mode: off</button>
+      <span id="connection" class="chip connection connection-unknown" role="status">connecting…</span>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="alert"></div>
+  <!-- Shown only while a site-wide STOP is in force; the text is set by app.js. -->
+  <div id="site-stop-banner" class="site-stop-banner hidden" role="alert"></div>
+
+  <main class="layout">
+    <!-- ── Controls ───────────────────────────────────────────────────── -->
+    <aside class="sidebar" aria-label="Controls">
+      <section id="labs-card" class="card hidden" aria-labelledby="labs-title">
+        <header class="card-head">
+          <h2 id="labs-title">Labs</h2>
+          <a class="link-chip" href="/codelabs/" target="_blank" rel="noopener">All lab pages</a>
+        </header>
+        <label class="field-label" for="lab-picker">Lab</label>
+        <div class="select-wrap"><select id="lab-picker"></select></div>
+        <p id="lab-info" class="hint"></p>
+        <p class="field-label">Steps</p>
+        <div id="lab-pages"></div>
+        <p class="field-label">Checklist <span id="lab-progress" class="lab-progress"></span></p>
+        <div id="lab-checklist" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="controls-title">
+        <header class="card-head">
+          <h2 id="controls-title">Scenario</h2>
+        </header>
+        <label class="field-label" for="preset">Preset</label>
+        <div class="select-wrap"><select id="preset"></select></div>
+        <p id="preset-description" class="hint"></p>
+        <div class="callout">
+          <span class="callout-key">Expect</span>
+          <span id="preset-expected"></span>
+        </div>
+        <button id="btn-load" class="btn btn-block" title="Start the selected scenario from the beginning">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Load / Reset
+        </button>
+        <div class="segmented" role="group" aria-label="Run controls">
+          <button id="btn-step" class="btn" title="Advance one 100 ms step">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 5v14l9-7-9-7z" />
+              <path d="M18 5v14" />
+            </svg>
+            Step
+          </button>
+          <button id="btn-run" class="btn btn-primary" title="Step continuously (4 steps per second)">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4v16l13-8L7 4z" />
+            </svg>
+            <span id="btn-run-label">Run</span>
+          </button>
+          <button id="btn-end" class="btn" title="Run up to 200 steps at once">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5v14l8-7-8-7zM12 5v14l8-7-8-7z" />
+            </svg>
+            Run to end
+          </button>
+        </div>
+      </section>
+
+      <section class="card card-site-stop" aria-labelledby="site-stop-title">
+        <header class="card-head">
+          <h2 id="site-stop-title">Site-wide STOP</h2>
+        </header>
+        <p class="hint">Stops every robot at once. Separate from the per-robot emergency stop, and only an operator clear lifts it. A robot's own e-stop stays latched after the clear.</p>
+        <p id="site-stop-state" class="site-stop-state" role="status">Site-wide STOP is not active.</p>
+        <div class="site-stop-actions">
+          <button id="btn-site-stop" class="btn btn-site-stop" data-site="site-stop" title="Stop every robot">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8l5-5z" />
+              <path d="M8 12h8" />
+            </svg>
+            Site-wide STOP
+          </button>
+          <button id="btn-site-clear" class="btn" data-site="clear-site-stop" title="Operator only: lift the site-wide STOP">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            Operator: clear site-wide STOP
+          </button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="faults-title">
+        <header class="card-head">
+          <h2 id="faults-title">Fault injection</h2>
+        </header>
+        <p class="hint">For people and obstacles, choose the tool, then click on the map. With several robots, each row in the Decision inspector also has its own E-stop button.</p>
+        <p id="fault-target" class="hint" aria-live="polite"></p>
+        <div class="tool-grid">
+          <button id="tool-person" class="btn tool" data-tool="person">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="6" r="3" />
+              <path d="M6 21v-5a6 6 0 0 1 12 0v5" />
+            </svg>
+            Place person
+          </button>
+          <button id="tool-obstacle" class="btn tool" data-tool="obstacle">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" />
+              <path d="M4 8l8 4 8-4M12 12v8" />
+            </svg>
+            Place obstacle
+          </button>
+          <button class="btn" data-fault="stale">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            Stale observation
+          </button>
+          <button class="btn" data-fault="localization">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l14 14" />
+            </svg>
+            Localization fault
+          </button>
+          <button class="btn btn-danger" data-fault="emergency">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8l5-5z" />
+              <path d="M12 8v5M12 16h.01" />
+            </svg>
+            Emergency stop
+          </button>
+          <button class="btn" data-fault="clear-emergency">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            Clear emergency
+          </button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="evidence-title">
+        <header class="card-head">
+          <h2 id="evidence-title">Evidence</h2>
+        </header>
+        <p class="field-label">Evidence file</p>
+        <code id="evidence-file" class="path">—</code>
+        <div class="segmented two">
+          <button id="btn-verify" class="btn" title="Re-check the SHA-256 hash chain">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            Verify chain
+          </button>
+          <button id="btn-replay" class="btn" title="Re-run this session deterministically and compare">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            Replay check
+          </button>
+        </div>
+        <p id="evidence-result" class="result" role="status"></p>
+        <p class="field-label">Export</p>
+        <nav class="export" aria-label="Export the session">
+          <a class="link-chip" href="/api/export?format=md">Markdown</a>
+          <a class="link-chip" href="/api/export?format=html">HTML</a>
+          <a class="link-chip" href="/api/export?format=json">JSON</a>
+          <a class="link-chip" href="/api/export?format=jsonl">Raw JSONL</a>
+        </nav>
+      </section>
+    </aside>
+
+    <!-- ── Map ────────────────────────────────────────────────────────── -->
+    <section class="card map-card" aria-labelledby="map-title">
+      <header class="card-head">
+        <h2 id="map-title">Hospital map</h2>
+        <span id="map-mode" class="mode-badge"></span>
+      </header>
+      <div id="map" class="map" aria-label="Simulated hospital map"></div>
+      <div class="replay">
+        <label class="field-label" for="replay-slider">Replay</label>
+        <input id="replay-slider" type="range" min="0" max="0" value="0">
+        <span id="replay-label" class="replay-label">live</span>
+        <button id="btn-live" class="btn btn-small hidden">Back to live</button>
+      </div>
+      <ul class="legend" aria-label="Map legend">
+        <li><span class="swatch swatch-robot"></span>Robot</li>
+        <li><span class="swatch swatch-robots"></span>Several robots: each has its own colour and ID label; a dashed ring marks the one shown in the inspector</li>
+        <li><span class="swatch swatch-person"></span>Person</li>
+        <li><span class="swatch swatch-obstacle"></span>Obstacle</li>
+        <li><span class="swatch swatch-envelope"></span>Protective envelope around the next segment</li>
+        <li><span class="swatch swatch-restricted"></span>Restricted zone</li>
+      </ul>
+    </section>
+
+    <!-- ── Decision inspector ─────────────────────────────────────────── -->
+    <section class="card inspector-card" aria-labelledby="inspector-title">
+      <header class="card-head">
+        <h2 id="inspector-title">Decision inspector</h2>
+      </header>
+      <div id="inspector" class="inspector"></div>
+    </section>
+
+    <!-- ── Timeline ───────────────────────────────────────────────────── -->
+    <section class="card timeline-card" aria-labelledby="timeline-title">
+      <header class="card-head">
+        <h2 id="timeline-title">Event timeline</h2>
+        <span class="hint">Click a step, or focus it and press Enter, to replay it</span>
+      </header>
+      <div id="summary" class="summary" aria-label="Session summary"></div>
+      <ol id="timeline" class="timeline" reversed></ol>
+    </section>
+  </main>
+</body>
+
+</html>

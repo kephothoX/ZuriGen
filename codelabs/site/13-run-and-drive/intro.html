@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 13: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="13-run-and-drive/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 13</p><ol>
+<li data-page="13-run-and-drive/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-01.html"><a href="step-01.html">Step 1 — Read the pieces</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-02.html"><a href="step-02.html">Step 2 — Run the checks, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-04.html"><a href="step-04.html">Step 4 — Drive the real agent with your code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-05.html"><a href="step-05.html">Step 5 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 13: Run and drive ZuriGen on QEMU</p>
+<progress class="bar" value="1" max="7">Page 1 of 7</progress><p class="where">Page 1 of 7</p>
+<article>
+<h1>Lab 13 — Run and drive ZuriGen on QEMU</h1>
+<p class="meta"><span class="badge">Level: Intermediate</span> <span class="badge">Runs on: QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB13 PASS</code></span></p>
+<p><strong>Goal:</strong> write the two pieces of <code>zg-drive</code> that decide whether the simulated robot moves: the <code>MsgSend()</code> exchange with <code>zg-agent</code>, and the one-use permit.</p>
+<p><strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM). SIMULATION ONLY.</p>
+<p><strong>What you will write:</strong> two functions. <code>exchange_with_agent()</code> in <code>starter/agent_exchange.cpp</code> (TODO 1) and <code>permit_allows_move()</code> in <code>starter/permit_gate.cpp</code> (TODO 2).</p>
+<p><strong>Files:</strong> <code>starter/lab13_drive.cpp</code> (the check program, complete, do not edit), <code>starter/agent_exchange.cpp</code> and <code>starter/permit_gate.cpp</code> (you edit these), <code>solution/*.cpp</code> (peek only when stuck).</p>
+<h2>Background: what zg-drive does</h2>
+<p><code>zg-drive</code> is a small program for the QNX target. It plays a mission in the ZuriGen hospital simulation: a robot that wants to roll from the dispatch point to the delivery station. With a several-robot scenario it plays one mission for each robot, all through the same agent. It never decides by itself whether the robot may move. Every 100 ms it:</p>
+<ol>
+<li>builds a proposal ("move 0.5 m along the path"),</li>
+<li>sends it to the running <code>zg-agent</code> with <code>MsgSend()</code> and waits for the reply,</li>
+<li>moves the robot <strong>only</strong> if the reply is a PERMIT for that proposal. <code>zg-agent</code> answers with one of four verdicts: PERMIT, REJECT, STOP_REQUESTED, INDETERMINATE. Anything other than a fresh PERMIT keeps the robot where it is. A person standing in the path gives STOP_REQUESTED with the reason <code>PERSON_IN_PROTECTIVE_ENVELOPE</code>. Two details matter for step 2 and 3:</li>
+</ol>
+<ul>
+<li><strong>A refusal is an error, not a reply.</strong> When a client that is not in the operator group asks the agent to clear the emergency-stop latch, the agent calls <code>MsgError(rcvid, EPERM)</code>. The client's <code>MsgSend()</code> then returns <code>-1</code> and the reason is in <code>errno</code>. So the exchange function must return <code>errno</code> to its caller instead of losing it.</li>
+<li><strong>One PERMIT, one move.</strong> The permit is for the proposal that was just sent. A permit for another sequence number, or the same permit used a second time, must not move the robot.</li>
+<li><strong>One robot, one answer.</strong> Every message carries the robot's ID, and the agent keeps separate state for each ID: its own latch, its own permit sequence numbers, its own watchdog. With two robots on one agent, each robot sends its own proposals and moves only on a PERMIT for its own proposal. A reply that names another robot, or says the agent refused the request (a <code>refusal</code>), is never a permit. <code>DriveSession</code> checks that before it calls your permit gate, so your two functions stay the same. What changes is that the exchange function is now called for several robots through one connection, so it must keep no state between calls.</li>
+<li><strong>The site-wide STOP stops everyone.</strong> One message (<code>SITE_STOP_NOTIFY</code>, wire protocol 3, key <code>x</code> in <code>zg-drive</code>) names no robot. While it is set, every decision for every robot is STOP_REQUESTED with the reason <code>SITE_STOP_ACTIVE</code>, and every pong says <code>&quot;site_stop&quot;:1</code>. Only an operator can clear it (<code>SITE_CLEAR_NOTIFY</code>, key <code>z</code>); anyone else gets <code>EPERM</code>, like a refused reset. Clearing it does not clear a robot's own e-stop latch, and resetting a robot does not lift it. Your gate needs nothing new: a STOP_REQUESTED is never a permit. The rest of <code>zg-drive</code> (the map, the keys, the scenarios) is finished code in <code>libs/drive</code>.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Read the pieces &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

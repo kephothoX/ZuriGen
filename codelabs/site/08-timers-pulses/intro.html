@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 08: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="08-timers-pulses/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 08</p><ol>
+<li data-page="08-timers-pulses/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="08-timers-pulses/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 08: Timers, pulses and a software watchdog</p>
+<progress class="bar" value="1" max="6">Page 1 of 6</progress><p class="where">Page 1 of 6</p>
+<article>
+<h1>Lab 08 — Timers and pulses: a software watchdog</h1>
+<p class="meta"><span class="badge">Level: Intermediate</span> <span class="badge">Runs on: QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB08 PASS</code></span></p>
+<p><strong>Goal:</strong> deliver a periodic timer as a pulse and use it to detect that a controller has gone quiet.</p>
+<p><strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM).</p>
+<p><strong>What you will write:</strong> two things in <code>starter/lab08_watchdog.cpp</code>: arm the timer (TODO 1) and decide when the watchdog has expired (TODO 2).</p>
+<p><strong>Files:</strong> <code>starter/lab08_watchdog.cpp</code> (you edit this), <code>solution/lab08_watchdog.cpp</code> (peek only when stuck).</p>
+<h2>Background: pulses and timers</h2>
+<p>A <strong>pulse</strong> is the smallest QNX message: a code and one value. The sender does not wait and nobody replies. A POSIX timer can deliver a pulse to a channel (<code>SIGEV_PULSE_INIT</code> plus <code>timer_create</code>), so a server can handle clock ticks in the same <code>MsgReceive</code> loop as client messages. <code>zg-agent</code> does this: a periodic pulse drives its watchdog, which latches the emergency stop for a robot when that robot's controller stops sending. The agent keeps one watchdog clock per robot ID, so one silent robot is latched while the others carry on. The self-test checks it ("silent controller -&gt; STOP_REQUESTED (watchdog)", and "silent robot-b tripped its own watchdog" for two robots at once). The pieces in this lab:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>timer_create(CLOCK_MONOTONIC, &amp;ev, &amp;timer)</code></td><td>makes a timer whose expiry sends the pulse described by <code>ev</code></td></tr>
+<tr><td><code>timer_settime(timer, 0, &amp;its, nullptr)</code></td><td>arms it: <code>it_value</code> is the first expiry, <code>it_interval</code> the period</td></tr>
+<tr><td><code>MsgSendPulse(coid, prio, code, value)</code></td><td>sends a pulse by hand (the feeder uses it for the "I am alive" kicks)</td></tr>
+<tr><td><code>MsgReceive</code> returning 0</td><td>means a pulse arrived; the code is in <code>pulse.code</code></td></tr>
+</tbody></table></div>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Read the program &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

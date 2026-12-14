@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 03: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="03-policy-supervisor/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 03</p><ol>
+<li data-page="03-policy-supervisor/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-02.html"><a href="step-02.html">Step 2 — Write baseline()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-03.html"><a href="step-03.html">Step 3 — Write add_person()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-04.html"><a href="step-04.html">Step 4 — Read the output against the code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-05.html"><a href="step-05.html">Step 5 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 03: The deterministic policy supervisor</p>
+<progress class="bar" value="1" max="7">Page 1 of 7</progress><p class="where">Page 1 of 7</p>
+<article>
+<h1>Lab 03 — The deterministic policy supervisor</h1>
+<p class="meta"><span class="badge">Level: Beginner</span> <span class="badge">Runs on: your PC</span> <span class="badge">Pass marker: <code>ZG-LAB03 PASS</code></span></p>
+<p><strong>Goal:</strong> see why the safety policy is a pure function, and watch every rule fire.</p>
+<p><strong>Level:</strong> beginner. <strong>Time:</strong> about 45 minutes. <strong>Runs on:</strong> the host (the same code runs inside <code>zg-agent</code> on QNX).</p>
+<p><strong>What you will write:</strong> the test fixture in <code>starter/lab03_policy.cpp</code>, namely <code>baseline()</code> (a healthy evaluation context) and <code>add_person()</code>. The checks that follow are already there and fail until you finish.</p>
+<p><strong>Files:</strong> <code>starter/lab03_policy.cpp</code> (you edit this), <code>solution/lab03_policy.cpp</code> (peek only when stuck).</p>
+<h2>Background</h2>
+<pre><code>Decision = PolicyEvaluator::evaluate(EvaluationContext)</code></pre>
+<p><code>EvaluationContext</code> holds everything the policy may look at: robot state, mission, the proposed 0.5 m segment, observations <strong>with ages already computed</strong>, "now", the emergency latch and the policy limits. The evaluator never reads a clock, a file or a sensor. As a result:</p>
+<ul>
+<li>the same input always gives the same verdict and reason codes, on any machine;</li>
+<li>every decision can be replayed from evidence;</li>
+<li>the host tests prove the behaviour of the QNX binary.</li>
+</ul>
+<p>Rules run in a fixed order, and the <strong>first</strong> failing rule decides: request validity → robot state → emergency/fault → mission → observations → map bounds → restricted zones → protective envelope → speed → PERMIT.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Build and run the starter &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

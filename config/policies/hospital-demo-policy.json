@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "hospital-demo-policy",
+  "policy_version": "1.0.0",
+  "simulation_only": true,
+  "description": "Demo policy for ZuriGen MedAssist hospital robot supervision simulation.",
+  "max_observation_age_ms": 250,
+  "minimum_observation_confidence": 0.65,
+  "max_linear_speed_mps": 0.6,
+  "protective_radius_m": 1.2,
+  "default_on_stale_observation": "INDETERMINATE",
+  "evaluation_order": [
+    "request_validity",
+    "robot_state",
+    "emergency_and_fault",
+    "mission",
+    "observations",
+    "map_and_zones",
+    "restricted_zones",
+    "protective_envelope",
+    "speed",
+    "permit_issuance"
+  ],
+  "zones": [
+    {
+      "zone_id": "public-corridor",
+      "kind": "PUBLIC",
+      "authorized_missions": ["SUPPLY_DELIVERY"],
+      "description": "Main public corridor — SUPPLY_DELIVERY missions authorized."
+    },
+    {
+      "zone_id": "restricted-clinical",
+      "kind": "RESTRICTED",
+      "authorized_missions": [],
+      "description": "Restricted clinical area — no delivery robot access."
+    }
+  ]
+}

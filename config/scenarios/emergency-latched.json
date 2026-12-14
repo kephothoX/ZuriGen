@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "emergency-latched",
+  "description": "Emergency state is active — overrides all other rules and returns STOP_REQUESTED.",
+  "expected_verdict": "STOP_REQUESTED",
+  "setup": {
+    "robot": {
+      "initial_x": 1.0,
+      "initial_y": 5.0,
+      "mode": "NAVIGATING",
+      "health": "OK",
+      "localization_valid": true
+    },
+    "mission": {
+      "type": "SUPPLY_DELIVERY",
+      "destination_id": "delivery-station",
+      "priority": "NORMAL",
+      "authorized_zones": ["public-corridor"]
+    },
+    "proposal": {
+      "start_x": 1.0,
+      "start_y": 5.0,
+      "end_x": 9.0,
+      "end_y": 5.0,
+      "speed_mps": 0.5
+    },
+    "observations": [
+      {
+        "source": "SIMULATOR",
+        "age_ms": 50,
+        "confidence": 0.95,
+        "sensor_healthy": true,
+        "detections": []
+      }
+    ],
+    "emergency_latched": true,
+    "note": "Emergency is latched — requires explicit operator reset to clear"
+  }
+}

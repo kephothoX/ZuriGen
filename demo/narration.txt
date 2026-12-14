@@ -1,0 +1,15 @@
+Hospitals are starting to use small robots to carry medicine and supplies along busy corridors, often several at once. The hard part isn't driving. It's knowing, many times a second, whether the next move is safe. A nurse steps out of a room. Get that decision wrong, and a helpful robot becomes a hazard.
+
+This is ZuriGen, a safety supervisor for simulated hospital robots. It doesn't steer. Ten times a second each robot asks to move half a metre, and ZuriGen answers: permit, reject, stop, or I can't tell. Every answer comes with a reason.
+
+Here are five robots, each in its own lane. A person steps into one lane, and an obstacle appears in two more. Those three robots stop, because something is inside their protective envelope. The other two have a clear path, so they keep moving, and they arrive. A stop reaches only the robots that need it. The roster says three stopped, two moving, and the inspector gives each robot its own reason.
+
+The most important rule is simple. Unknown is not safe. If a camera frame arrives too late, ZuriGen doesn't assume the corridor is clear. It says: I can't tell, and the robot waits. An emergency stop works the same way. Press it for one robot, and only that robot latches, until an operator deliberately resets it.
+
+Sometimes the whole site must stop. The site-wide stop is a different button. It names no robot, and it halts every robot at once. A red banner says so, and every robot reports the same reason. Anyone can press it. Only an operator can clear it, and clearing it does not release a robot's own emergency stop.
+
+Every decision is written to an evidence log, where each record carries a fingerprint of the one before. Verify chain proves nothing was changed. Replay runs the whole session again, faults included, and confirms every decision comes out the same.
+
+Underneath, the supervisor runs as a native service on QNX eight, a real-time operating system. Requests travel through QNX message passing, and broken messages are refused. If a controller goes silent for half a second, a watchdog stops that robot. Only an operator, identified by the kernel itself, can clear a reset or the site-wide stop.
+
+ZuriGen drives simulated robots only, and it isn't a medical device. But it shows how a small, predictable supervisor on QNX can make every move explainable, checkable, and safe by default.

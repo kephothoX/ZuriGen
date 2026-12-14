@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 11: Step 3 — Make it fail, then fix it - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="11-latency-under-load/step-03.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 11</p><ol>
+<li data-page="11-latency-under-load/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 11: Latency and deadlines under CPU load</p>
+<progress class="bar" value="4" max="6">Page 4 of 6</progress><p class="where">Page 4 of 6</p>
+<article>
+<h1>Step 3 — Make it fail, then fix it</h1>
+<p>The starter's functions return 0. On the test VM it printed:</p>
+<pre><code>[FAIL] percentile(1..100, 50) is 50
+[FAIL] percentile(1..100, 90) is 90
+[FAIL] percentile(1..100, 99) is 99
+[FAIL] count_misses counts only samples above the deadline
+ZG-BENCH idle n=500 rtt_us p50=0.0 p90=0.0 p99=0.0 max=338.6 misses(&gt;20000 us)=0
+[FAIL] loaded p99 is positive and below the deadline
+ZG-LAB11 FAIL (5 failed check(s))</code></pre>
+<ul>
+<li>TODO 1, nearest-rank percentile: with <code>n</code> sorted values, the rank is <code>ceil(p / 100 * n)</code> and the answer is element <code>rank - 1</code>.</li>
+<li>TODO 2: count the samples that are strictly greater than the deadline. The finished program printed this on the test VM (your numbers will differ; the microsecond values change from run to run):</li>
+</ul>
+<pre><code>ZG-BENCH idle n=500 rtt_us p50=3.3 p90=46.7 p99=152.6 max=400.6 misses(&gt;20000 us)=0
+ZG-BENCH loaded n=500 rtt_us p50=3.3 p90=4.6 p99=9.2 max=140.2 misses(&gt;20000 us)=0
+ZG-LAB11 PASS (0 failed check(s))</code></pre>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-02.html">&larr; Back: Step 2 — Run it, with a script or from Momentics</a><a class="pager-link pager-next" rel="next" href="step-04.html">Next: Step 4 — Think about it &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

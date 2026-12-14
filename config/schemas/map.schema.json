@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zurigenmedassist.example/schemas/map.schema.json",
+  "title": "ZuriGen MedAssist Map Configuration",
+  "description": "JSON Schema (draft-07) for validating ZuriGen MedAssist hospital map definition files.",
+  "type": "object",
+  "required": ["schema_version", "map_id", "bounds", "locations", "zones"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version in MAJOR.MINOR format.",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "map_id": {
+      "type": "string",
+      "description": "Unique identifier for this map.",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of this map."
+    },
+    "bounds": {
+      "type": "object",
+      "description": "Axis-aligned bounding box of the map in metres.",
+      "required": ["min_x", "min_y", "max_x", "max_y"],
+      "additionalProperties": false,
+      "properties": {
+        "min_x": { "type": "number", "description": "Minimum X coordinate (metres)." },
+        "min_y": { "type": "number", "description": "Minimum Y coordinate (metres)." },
+        "max_x": { "type": "number", "description": "Maximum X coordinate (metres)." },
+        "max_y": { "type": "number", "description": "Maximum Y coordinate (metres)." }
+      }
+    },
+    "locations": {
+      "type": "array",
+      "description": "Named point locations used for navigation goals and mission targets.",
+      "items": {
+        "type": "object",
+        "required": ["location_id", "kind", "x", "y"],
+        "additionalProperties": true,
+        "properties": {
+          "location_id": {
+            "type": "string",
+            "description": "Unique identifier for this location.",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "description": "Functional classification of this location.",
+            "enum": ["DISPATCH", "DELIVERY_STATION", "CORRIDOR", "CLINICAL"]
+          },
+          "x": {
+            "type": "number",
+            "description": "X coordinate in metres."
+          },
+          "y": {
+            "type": "number",
+            "description": "Y coordinate in metres."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of this location."
+          }
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "description": "Polygon zones that define access control regions.",
+      "items": {
+        "type": "object",
+        "required": ["zone_id", "kind", "polygon"],
+        "additionalProperties": true,
+        "properties": {
+          "zone_id": {
+            "type": "string",
+            "description": "Unique identifier for this zone.",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "description": "Zone classification.",
+            "enum": ["PUBLIC", "RESTRICTED", "TEMPORARY_CLOSURE"]
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of this zone."
+          },
+          "polygon": {
+            "type": "object",
+            "description": "Convex or simple polygon defining the zone boundary.",
+            "required": ["vertices"],
+            "additionalProperties": false,
+            "properties": {
+              "vertices": {
+                "type": "array",
+                "description": "Ordered list of polygon vertices in metres. Minimum 3 vertices required.",
+                "minItems": 3,
+                "items": {
+                  "type": "object",
+                  "required": ["x", "y"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "x": { "type": "number", "description": "Vertex X coordinate (metres)." },
+                    "y": { "type": "number", "description": "Vertex Y coordinate (metres)." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

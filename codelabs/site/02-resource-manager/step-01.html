@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 02: Step 1 — Read the two handlers you will write - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="02-resource-manager/step-01.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 02</p><ol>
+<li data-page="02-resource-manager/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-01.html"><a href="step-01.html">Step 1 — Read the two handlers you will write</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-03.html"><a href="step-03.html">Step 3 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-04.html"><a href="step-04.html">Step 4 — Compare with the real supervisor</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 02: QNX resource manager: a status node</p>
+<progress class="bar" value="2" max="6">Page 2 of 6</progress><p class="where">Page 2 of 6</p>
+<article>
+<h1>Step 1 — Read the two handlers you will write</h1>
+<ul>
+<li><strong><code>on_open</code></strong> must reject any open that asks for write access (<code>_IO_FLAG_WR</code>) with <code>EROFS</code>. Mode bits (<code>0444</code>) aren't enough on their own, because they don't stop <code>root</code>.</li>
+<li><strong><code>on_read</code></strong> must use the client's file offset (<code>ocb-&gt;offset</code>), so <code>cat</code> and 3-byte reads both work. It takes one snapshot of the text when a client starts at offset 0, so a reader never sees half-old, half-new values. It copies bytes to the client with <code>resmgr_msgwrite()</code> and reports the count with <code>_IO_SET_READ_NBYTES()</code>. Returning 0 bytes means end of file.</li>
+</ul>
+<p>The setup in <code>main()</code> and the status text (<code>render_status()</code>) are already written. In the starter, <code>on_open</code> lets writers in and <code>on_read</code> returns <code>ENOSYS</code>, so the check fails until you write both. The comments at TODO 1 and TODO 2 list the calls in order.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="intro.html">&larr; Back: Overview</a><a class="pager-link pager-next" rel="next" href="step-02.html">Next: Step 2 — Run it, with a script or from Momentics &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

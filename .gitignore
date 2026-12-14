@@ -1,0 +1,60 @@
+# Build trees (never commit; every one is reproducible from source)
+/build/
+/build2/
+/apps/*/build/
+/libs/*/build/
+CMakeUserPresets.json
+
+# Stray compiler output
+*.o
+*.obj
+
+# Files produced by running the tools in the source tree
+/evidence.jsonl
+/report.md
+/report.html
+/report.json
+
+# IDE metadata generated per developer
+.vscode/
+.vs/
+
+# Keep: evidence/qnx-run/ (on-target results), config/vision/corridor-synthetic.avi (supplied clip)
+
+
+# Build trees (never commit; every one is reproducible from source)
+
+CMakeUserPresets.json
+
+# Stray compiler output
+*.o
+*.obj
+
+# Files produced by running the tools in the source tree
+/evidence.jsonl
+/report.md
+/report.html
+/report.json
+
+# IDE metadata generated per developer
+.vscode/
+.vs/
+
+# Keep: evidence/qnx-run/ (on-target results), config/vision/corridor-synthetic.avi (supplied clip)
+
+HACKATHON.md
+QNX_USAGE.md
+# Workflow working files (plans, reviews, screenshots)
+/.agents/
+
+# Kept on the author's machine only
+/HACKATHON.md
+/QNX_USAGE.md
+
+# Momentics/Eclipse project files in sub-folders.  Only the root project is
+# meant to be imported (see MOMENTICSIDE.md); the nested ones make Momentics
+# create overlapping projects.
+/*/**/.project
+/*/**/.cproject
+.settings/
+.metadata/

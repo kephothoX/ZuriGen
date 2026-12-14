@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 12: Step 6 — Evidence: the hash chain - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="12-capstone/step-06.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 12</p><ol>
+<li data-page="12-capstone/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-01.html"><a href="step-01.html">Step 1 — Build the picture</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-02.html"><a href="step-02.html">Step 2 — Domain: the vocabulary</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-03.html"><a href="step-03.html">Step 3 — Geometry: touching counts</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-04.html"><a href="step-04.html">Step 4 — Policy: the pure function</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-05.html"><a href="step-05.html">Step 5 — Simulator: the world and the single permit gate</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-06.html"><a href="step-06.html">Step 6 — Evidence: the hash chain</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-07.html"><a href="step-07.html">Step 7 — Transport: frames and CRC</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-08.html"><a href="step-08.html">Step 8 — The QNX agent</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-09.html"><a href="step-09.html">Step 9 — The dashboard</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-10.html"><a href="step-10.html">Step 10 — Run the starter and read the checks</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-11.html"><a href="step-11.html">Step 11 — Write the rule</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-12.html"><a href="step-12.html">Step 12 — Rule order</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-13.html"><a href="step-13.html">Step 13 — Make the real change on a copy</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-14.html"><a href="step-14.html">Step 14 — Follow the change outward</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 12: Capstone: add a safety rule end to end</p>
+<progress class="bar" value="7" max="16">Page 7 of 16</progress><p class="where">Page 7 of 16</p>
+<article>
+<h1>Step 6 — Evidence: the hash chain</h1>
+<p>Files: <code>libs/evidence/include/zg/evidence/event.hpp</code>, <code>writer.hpp</code>, <code>verifier.hpp</code>, <code>replay.hpp</code>, and <code>libs/evidence/src/verifier.cpp</code>. Look for:</p>
+<ol>
+<li><code>previous_event_hash</code> and <code>event_hash</code> in <code>EvidenceEvent</code>: which two things does each event commit to?</li>
+<li><code>EvidenceWriter::append</code> sets both hashes. Why can nobody edit the middle of a file without being noticed?</li>
+<li>In <code>verifier.cpp</code>, <code>parse_reason_code</code> turns the text of a reason code back into the enum. The comment above it says unknown codes are skipped. Keep this in mind for Step 14.</li>
+</ol>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-05.html">&larr; Back: Step 5 — Simulator: the world and the single permit gate</a><a class="pager-link pager-next" rel="next" href="step-07.html">Next: Step 7 — Transport: frames and CRC &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

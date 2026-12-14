@@ -1,0 +1,503 @@
+{
+  "schema": 1,
+  "labs": [
+    {
+      "id": "00",
+      "dir": "00-environment",
+      "title": "Prepare the development environment",
+      "pages": [
+        {
+          "file": "00-environment/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "00-environment/step-01.html",
+          "title": "Step 1 \u2014 Run the environment check"
+        },
+        {
+          "file": "00-environment/step-02.html",
+          "title": "Step 2 \u2014 Understand what you just checked"
+        },
+        {
+          "file": "00-environment/step-03.html",
+          "title": "Step 3 \u2014 Build and run on QNX once"
+        },
+        {
+          "file": "00-environment/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "dir": "01-native-ipc",
+      "title": "QNX native IPC: a server and a client",
+      "pages": [
+        {
+          "file": "01-native-ipc/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "01-native-ipc/step-01.html",
+          "title": "Step 1 \u2014 Read the protocol (lab01_protocol.hpp)"
+        },
+        {
+          "file": "01-native-ipc/step-02.html",
+          "title": "Step 2 \u2014 Read the starter server (starter/lab01_server.cpp)"
+        },
+        {
+          "file": "01-native-ipc/step-03.html",
+          "title": "Step 3 \u2014 Write the three TODOs"
+        },
+        {
+          "file": "01-native-ipc/step-04.html",
+          "title": "Step 4 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "01-native-ipc/step-05.html",
+          "title": "Step 5 \u2014 QNX notes"
+        },
+        {
+          "file": "01-native-ipc/step-06.html",
+          "title": "Step 6 \u2014 Experiment"
+        },
+        {
+          "file": "01-native-ipc/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "dir": "02-resource-manager",
+      "title": "QNX resource manager: a status node",
+      "pages": [
+        {
+          "file": "02-resource-manager/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "02-resource-manager/step-01.html",
+          "title": "Step 1 \u2014 Read the two handlers you will write"
+        },
+        {
+          "file": "02-resource-manager/step-02.html",
+          "title": "Step 2 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "02-resource-manager/step-03.html",
+          "title": "Step 3 \u2014 QNX notes"
+        },
+        {
+          "file": "02-resource-manager/step-04.html",
+          "title": "Step 4 \u2014 Compare with the real supervisor"
+        },
+        {
+          "file": "02-resource-manager/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "dir": "03-policy-supervisor",
+      "title": "The deterministic policy supervisor",
+      "pages": [
+        {
+          "file": "03-policy-supervisor/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "03-policy-supervisor/step-01.html",
+          "title": "Step 1 \u2014 Build and run the starter"
+        },
+        {
+          "file": "03-policy-supervisor/step-02.html",
+          "title": "Step 2 \u2014 Write baseline()"
+        },
+        {
+          "file": "03-policy-supervisor/step-03.html",
+          "title": "Step 3 \u2014 Write add_person()"
+        },
+        {
+          "file": "03-policy-supervisor/step-04.html",
+          "title": "Step 4 \u2014 Read the output against the code"
+        },
+        {
+          "file": "03-policy-supervisor/step-05.html",
+          "title": "Step 5 \u2014 Experiment"
+        },
+        {
+          "file": "03-policy-supervisor/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "dir": "04-perception-adapter",
+      "title": "The perception adapter: detections to observations",
+      "pages": [
+        {
+          "file": "04-perception-adapter/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "04-perception-adapter/step-01.html",
+          "title": "Step 1 \u2014 Build and run the starter"
+        },
+        {
+          "file": "04-perception-adapter/step-02.html",
+          "title": "Step 2 \u2014 Write camera_frame()"
+        },
+        {
+          "file": "04-perception-adapter/step-03.html",
+          "title": "Step 3 \u2014 Read the fail-closed rule that matters most"
+        },
+        {
+          "file": "04-perception-adapter/step-04.html",
+          "title": "Step 4 \u2014 Experiment"
+        },
+        {
+          "file": "04-perception-adapter/step-05.html",
+          "title": "Step 5 \u2014 Optional: the same code on QNX"
+        },
+        {
+          "file": "04-perception-adapter/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "dir": "05-fault-injection",
+      "title": "Fault injection and fail-closed behaviour",
+      "pages": [
+        {
+          "file": "05-fault-injection/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "05-fault-injection/step-01.html",
+          "title": "Step 1 \u2014 Build and run the starter"
+        },
+        {
+          "file": "05-fault-injection/step-02.html",
+          "title": "Step 2 \u2014 Write step()"
+        },
+        {
+          "file": "05-fault-injection/step-03.html",
+          "title": "Step 3 \u2014 Read the fault table"
+        },
+        {
+          "file": "05-fault-injection/step-04.html",
+          "title": "Step 4 \u2014 The latch and the operator"
+        },
+        {
+          "file": "05-fault-injection/step-05.html",
+          "title": "Step 5 \u2014 Replay"
+        },
+        {
+          "file": "05-fault-injection/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "dir": "06-evidence-replay",
+      "title": "Evidence integrity and replay",
+      "pages": [
+        {
+          "file": "06-evidence-replay/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "06-evidence-replay/step-01.html",
+          "title": "Step 1 \u2014 Build and run the starter"
+        },
+        {
+          "file": "06-evidence-replay/step-02.html",
+          "title": "Step 2 \u2014 Write write_lines()"
+        },
+        {
+          "file": "06-evidence-replay/step-03.html",
+          "title": "Step 3 \u2014 Read the tamper results"
+        },
+        {
+          "file": "06-evidence-replay/step-04.html",
+          "title": "Step 4 \u2014 Know the limit"
+        },
+        {
+          "file": "06-evidence-replay/step-05.html",
+          "title": "Step 5 \u2014 Replay a recorded scenario"
+        },
+        {
+          "file": "06-evidence-replay/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "dir": "07-fixed-priority",
+      "title": "Fixed-priority channels",
+      "pages": [
+        {
+          "file": "07-fixed-priority/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "07-fixed-priority/step-01.html",
+          "title": "Step 1 \u2014 Read the program"
+        },
+        {
+          "file": "07-fixed-priority/step-02.html",
+          "title": "Step 2 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "07-fixed-priority/step-03.html",
+          "title": "Step 3 \u2014 Make it fail, then fix it"
+        },
+        {
+          "file": "07-fixed-priority/step-04.html",
+          "title": "Step 4 \u2014 Think about it"
+        },
+        {
+          "file": "07-fixed-priority/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "dir": "08-timers-pulses",
+      "title": "Timers, pulses and a software watchdog",
+      "pages": [
+        {
+          "file": "08-timers-pulses/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "08-timers-pulses/step-01.html",
+          "title": "Step 1 \u2014 Read the program"
+        },
+        {
+          "file": "08-timers-pulses/step-02.html",
+          "title": "Step 2 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "08-timers-pulses/step-03.html",
+          "title": "Step 3 \u2014 Make it fail, then fix it"
+        },
+        {
+          "file": "08-timers-pulses/step-04.html",
+          "title": "Step 4 \u2014 Think about it"
+        },
+        {
+          "file": "08-timers-pulses/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "dir": "09-client-identity",
+      "title": "Client identity and operator authorization",
+      "pages": [
+        {
+          "file": "09-client-identity/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "09-client-identity/step-01.html",
+          "title": "Step 1 \u2014 Read the program"
+        },
+        {
+          "file": "09-client-identity/step-02.html",
+          "title": "Step 2 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "09-client-identity/step-03.html",
+          "title": "Step 3 \u2014 Make it fail, then fix it"
+        },
+        {
+          "file": "09-client-identity/step-04.html",
+          "title": "Step 4 \u2014 Think about it"
+        },
+        {
+          "file": "09-client-identity/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "dir": "10-slog2-tracing",
+      "title": "slog2 logging and kernel tracing",
+      "pages": [
+        {
+          "file": "10-slog2-tracing/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "10-slog2-tracing/step-01.html",
+          "title": "Step 1 \u2014 Read the program"
+        },
+        {
+          "file": "10-slog2-tracing/step-02.html",
+          "title": "Step 2 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "10-slog2-tracing/step-03.html",
+          "title": "Step 3 \u2014 Make it fail, then fix it"
+        },
+        {
+          "file": "10-slog2-tracing/step-04.html",
+          "title": "Step 4 \u2014 Trace it with the Momentics System Profiler"
+        },
+        {
+          "file": "10-slog2-tracing/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "dir": "11-latency-under-load",
+      "title": "Latency and deadlines under CPU load",
+      "pages": [
+        {
+          "file": "11-latency-under-load/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "11-latency-under-load/step-01.html",
+          "title": "Step 1 \u2014 Read the program"
+        },
+        {
+          "file": "11-latency-under-load/step-02.html",
+          "title": "Step 2 \u2014 Run it, with a script or from Momentics"
+        },
+        {
+          "file": "11-latency-under-load/step-03.html",
+          "title": "Step 3 \u2014 Make it fail, then fix it"
+        },
+        {
+          "file": "11-latency-under-load/step-04.html",
+          "title": "Step 4 \u2014 Think about it"
+        },
+        {
+          "file": "11-latency-under-load/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "dir": "12-capstone",
+      "title": "Capstone: add a safety rule end to end",
+      "pages": [
+        {
+          "file": "12-capstone/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "12-capstone/step-01.html",
+          "title": "Step 1 \u2014 Build the picture"
+        },
+        {
+          "file": "12-capstone/step-02.html",
+          "title": "Step 2 \u2014 Domain: the vocabulary"
+        },
+        {
+          "file": "12-capstone/step-03.html",
+          "title": "Step 3 \u2014 Geometry: touching counts"
+        },
+        {
+          "file": "12-capstone/step-04.html",
+          "title": "Step 4 \u2014 Policy: the pure function"
+        },
+        {
+          "file": "12-capstone/step-05.html",
+          "title": "Step 5 \u2014 Simulator: the world and the single permit gate"
+        },
+        {
+          "file": "12-capstone/step-06.html",
+          "title": "Step 6 \u2014 Evidence: the hash chain"
+        },
+        {
+          "file": "12-capstone/step-07.html",
+          "title": "Step 7 \u2014 Transport: frames and CRC"
+        },
+        {
+          "file": "12-capstone/step-08.html",
+          "title": "Step 8 \u2014 The QNX agent"
+        },
+        {
+          "file": "12-capstone/step-09.html",
+          "title": "Step 9 \u2014 The dashboard"
+        },
+        {
+          "file": "12-capstone/step-10.html",
+          "title": "Step 10 \u2014 Run the starter and read the checks"
+        },
+        {
+          "file": "12-capstone/step-11.html",
+          "title": "Step 11 \u2014 Write the rule"
+        },
+        {
+          "file": "12-capstone/step-12.html",
+          "title": "Step 12 \u2014 Rule order"
+        },
+        {
+          "file": "12-capstone/step-13.html",
+          "title": "Step 13 \u2014 Make the real change on a copy"
+        },
+        {
+          "file": "12-capstone/step-14.html",
+          "title": "Step 14 \u2014 Follow the change outward"
+        },
+        {
+          "file": "12-capstone/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "dir": "13-run-and-drive",
+      "title": "Run and drive ZuriGen on QEMU",
+      "pages": [
+        {
+          "file": "13-run-and-drive/intro.html",
+          "title": "Overview"
+        },
+        {
+          "file": "13-run-and-drive/step-01.html",
+          "title": "Step 1 \u2014 Read the pieces"
+        },
+        {
+          "file": "13-run-and-drive/step-02.html",
+          "title": "Step 2 \u2014 Run the checks, with a script or from Momentics"
+        },
+        {
+          "file": "13-run-and-drive/step-03.html",
+          "title": "Step 3 \u2014 Make it fail, then fix it (TODO 1 and TODO 2)"
+        },
+        {
+          "file": "13-run-and-drive/step-04.html",
+          "title": "Step 4 \u2014 Drive the real agent with your code"
+        },
+        {
+          "file": "13-run-and-drive/step-05.html",
+          "title": "Step 5 \u2014 Think about it"
+        },
+        {
+          "file": "13-run-and-drive/done.html",
+          "title": "Check your work and finish"
+        }
+      ]
+    }
+  ]
+}

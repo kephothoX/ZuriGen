@@ -1,0 +1,324 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+---> Mounting file systems
+
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+ZG-BOOT begin
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+ZG-BOOT cpus: CPU:X86_64 Release:8.0.0  FreeMem:870MB/1023MB BootTime:Dec 14 12:00:37 UTC 2026 Processes: 25, Threads: 109 
+ZG-BOOT codelab 01 (native IPC)
+lab01_server: listening as zg-lab01 (channel 1)
+
+== Connect: name_open() finds the server through /dev/name/local
+[PASS] connected to zg-lab01
+
+== Normal requests
+[PASS] 0.40 m/s is permitted  -- verdict=0
+[PASS] 0.60 m/s (the limit) is permitted  -- verdict=0
+[PASS] 0.90 m/s is rejected  -- verdict=1
+[PASS] negative speed is rejected  -- verdict=1
+
+== Replay protection
+[PASS] re-sending sequence 4 is rejected  -- verdict=2
+[PASS] an older sequence is rejected  -- verdict=2
+[PASS] the next sequence is accepted again  -- verdict=0
+
+== Malformed messages fail closed (and do not crash the server)
+[PASS] short message (8 of 16 bytes)  -- errno=Bad message
+[PASS] oversized message (64 bytes)  -- errno=Bad message
+[PASS] unknown protocol version  -- errno=Protocol error
+[PASS] non-zero reserved field  -- errno=Protocol error
+[PASS] unknown message type  -- errno=Not supported
+[PASS] server still answers after bad input  -- verdict=0
+
+== Disconnect and reconnect
+[PASS] reconnected
+[PASS] state survives a reconnect (sequence 7 is still used)  -- verdict=2
+
+== Shutdown
+[PASS] server accepted shutdown
+lab01_server: stopped
+
+ZG-LAB01 PASS (0 failed check(s))
+ZG-BOOT codelab 02 (resource manager)
+lab02_status_resmgr: serving /dev/zglab/status
+ZG-BOOT cat /dev/zglab/status:
+lab02 status
+uptime_ms=101
+reads=1
+writable=no
+
+== Reading works like any file
+[PASS] open + read /dev/zglab/status
+[PASS] status text has the expected fields
+
+== Each open gets a fresh snapshot
+[PASS] read counter advanced  -- reads 2 -> 3
+
+== Small reads assemble the same text (offset handling)
+[PASS] 3-byte reads return a complete status
+
+== Clients cannot change anything
+[PASS] open for writing is refused  -- errno=Read-only file system
+[PASS] open for read+write is refused
+[PASS] write() on a read-only descriptor fails  -- errno=Bad file descriptor
+
+ZG-LAB02 PASS (0 failed check(s))
+ZG-BOOT codelabs exit lab01=0 lab02=0
+ZG-BOOT starting zg-agent
+/dev/name/local:
+total 0
+nrw-rw-rw-  1 root root 0 2026-12-14 12:00 zg-agent
+
+/dev/zg:
+total 0
+cr--r--r--  1 root root 0,   1 2026-12-14 12:00 status
+ZG-BOOT running zg-selftest
+ZG-SELFTEST start (SIMULATION ONLY)
+[PASS] self-test joins operator group 3000
+[PASS] name_open(zg-agent)
+client priority 45 SCHED_FIFO: ok
+[PASS] health ping naming robot-1 -> pong
+[PASS] reset -> pong
+[PASS] clear corridor -> PERMIT  -- verdict=PERMIT
+[PASS] person in path -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=PERSON_IN_PROTECTIVE_ENVELOPE
+[PASS] cart in path -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=OBSTACLE_IN_PROTECTIVE_ENVELOPE
+[PASS] person far away -> PERMIT  -- verdict=PERMIT
+[PASS] restricted zone -> REJECT  -- verdict=REJECT want_reason=RESTRICTED_ZONE_INTERSECTION
+[PASS] stale perception -> INDETERMINATE  -- verdict=INDETERMINATE want_reason=OBSERVATION_STALE
+[PASS] low confidence -> INDETERMINATE  -- verdict=INDETERMINATE want_reason=OBSERVATION_LOW_CONFIDENCE
+[PASS] no observation -> INDETERMINATE  -- verdict=INDETERMINATE want_reason=OBSERVATION_MISSING
+[PASS] over speed limit -> REJECT  -- verdict=REJECT want_reason=SPEED_LIMIT_EXCEEDED
+[PASS] outside map -> REJECT  -- verdict=REJECT want_reason=OUT_OF_MAP_BOUNDS
+[PASS] localization invalid -> REJECT  -- verdict=REJECT want_reason=LOCALIZATION_INVALID
+[PASS] mission not active -> REJECT  -- verdict=REJECT want_reason=MISSION_NOT_ACTIVE
+[PASS] duplicate sequence -> REJECT  -- verdict=REJECT want_reason=DUPLICATE_SEQUENCE
+[PASS] e-stop -> latched
+[PASS] proposal while latched -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] still latched on retry  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] after operator reset -> PERMIT  -- verdict=PERMIT
+[PASS] operator reset accepted (latch clear)  -- verdict=PERMIT
+[PASS] non-operator (uid 65534) can assert E-STOP but its RESET is refused (EPERM)  -- child exit 0
+[PASS] latch still set after the refused reset  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] root without the operator group is refused (EPERM)  -- child exit 0
+[PASS] latch still set  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] operator reset clears the latch
+[PASS] movement permitted again after the operator reset  -- verdict=PERMIT
+[PASS] status counts the refused resets
+[PASS] ping naming two robots registers both
+[PASS] robot-a proposal 1 -> PERMIT  -- verdict=PERMIT
+[PASS] robot-a proposal 2 -> PERMIT  -- verdict=PERMIT
+[PASS] robot-a proposal 3 -> PERMIT  -- verdict=PERMIT
+[PASS] robot-b starts at its own sequence 1 -> PERMIT (not DUPLICATE)  -- verdict=PERMIT
+[PASS] robot-b replaying its sequence 1 -> REJECT  -- verdict=REJECT want_reason=DUPLICATE_SEQUENCE
+[PASS] robot-a is not affected by robot-b's replay -> PERMIT  -- verdict=PERMIT
+[PASS] e-stop naming robot-a latches robot-a
+[PASS] latched robot-a -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] robot-b is not latched by robot-a's e-stop -> PERMIT  -- verdict=PERMIT
+[PASS] robot-1 is not latched by robot-a's e-stop -> PERMIT  -- verdict=PERMIT
+[PASS] e-stop naming an unknown robot is refused as a whole
+[PASS] robot-b was not latched by that refused e-stop  -- verdict=PERMIT
+[PASS] e-stop with a malformed robot list is refused
+[PASS] e-stop naming no robot is refused
+[PASS] reset naming an unknown robot is refused as a whole
+[PASS] robot-a stays latched after the refused reset  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] operator reset naming robot-a clears robot-a
+[PASS] robot-a after its reset -> PERMIT  -- verdict=PERMIT
+[PASS] robot-b is still latched (not named by the reset) -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] robot-b after its own reset -> PERMIT  -- verdict=PERMIT
+per-robot watchdog test: robot-b silent for 800 ms, robot-a keeps proposing...
+[PASS] robot-a kept talking -> PERMIT  -- verdict=PERMIT
+[PASS] silent robot-b tripped its own watchdog -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] status shows robot-b latched with a watchdog trip and robot-a clear
+[PASS] robot-b after reset -> PERMIT  -- verdict=PERMIT
+[PASS] robot-c registers by its first proposal -> PERMIT  -- verdict=PERMIT
+[PASS] non-operator (uid 65534) can e-stop robot-c but its reset is refused (EPERM)  -- child exit 0
+[PASS] robot-c stays latched after the refused reset  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] robot-a is not stopped by robot-c's e-stop  -- verdict=PERMIT
+[PASS] robot-b is not stopped by robot-c's e-stop  -- verdict=PERMIT
+[PASS] robot-c after the operator reset -> PERMIT  -- verdict=PERMIT
+[PASS] non-operator (uid 65534) can assert the site-wide STOP but its clear is refused (EPERM)  -- child exit 0
+[PASS] status shows site_stop=1 and the refused clear
+[PASS] robot-a under the site-wide STOP -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=SITE_STOP_ACTIVE
+[PASS] robot-c under the site-wide STOP -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=SITE_STOP_ACTIVE
+[PASS] robot-1 under the site-wide STOP -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=SITE_STOP_ACTIVE
+[PASS] latched robot-b under the site-wide STOP -> STOP_REQUESTED with both reasons
+[PASS] a robot first seen while the site-wide STOP is set -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=SITE_STOP_ACTIVE
+[PASS] operator reset of robot-a is accepted
+[PASS] a per-robot reset does not lift the site-wide STOP  -- verdict=STOP_REQUESTED want_reason=SITE_STOP_ACTIVE
+[PASS] operator clear of the site-wide STOP accepted
+[PASS] status shows site_stop=0 after the operator clear
+[PASS] robot-a after the site clear -> PERMIT  -- verdict=PERMIT
+[PASS] robot-c after the site clear -> PERMIT  -- verdict=PERMIT
+[PASS] robot-b's own latch survives the site clear (EMERGENCY_LATCHED, no SITE_STOP_ACTIVE)
+[PASS] robot-b after its own reset -> PERMIT  -- verdict=PERMIT
+[PASS] status reports the robot table capacity (16)  -- capacity=16
+[PASS] robots are accepted up to the capacity  -- accepted=11 known_before=5
+[PASS] one robot too many -> refused, never PERMIT (robot_table_full)
+[PASS] status shows a full table and the refusal
+[PASS] a robot already in the table is still served  -- verdict=PERMIT
+[PASS] a ping naming a new robot is refused when the table is full
+[PASS] an e-stop naming a robot that is not in the table is refused
+forgetting test: staying silent for 3600 ms...
+[PASS] silent unlatched robots were forgotten (slots freed)
+[PASS] a latched robot is never forgotten
+[PASS] a new robot fits again -> PERMIT  -- verdict=PERMIT
+[PASS] bad magic rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] bad version rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] bad CRC rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] oversize payload_len rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] short message (16 B) rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] 1-byte message rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] unknown message kind rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] garbage payload rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] non-numeric coordinate rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] unknown key rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] duplicate key rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] truncated payload rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] agent still alive after malformed input
+[PASS] reconnect after disconnect
+[PASS] ping after reconnect
+watchdog test: staying silent for 800 ms...
+[PASS] silent controller -> STOP_REQUESTED (watchdog)  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] status shows watchdog trip
+[PASS] recovered after reset -> PERMIT  -- verdict=PERMIT
+ZG-PRIO agent=50 serving min=50 max=50 (clients at 10 and 45)
+[PASS] low-priority client served (child exit 0)
+[PASS] every decision ran at the agent's priority, not the client's  -- min=50 max=50
+ZG-BENCH idle n=2000 bad=0 rtt_us p50=148.0 p90=472.1 p99=11923.9 max=28577.2 mean=600.5
+[PASS] bench idle: all proposals PERMIT
+ZG-BENCH loaded n=2000 bad=0 rtt_us p50=138.6 p90=269.8 p99=12030.3 max=30219.0 mean=554.4
+ZG-BENCH cpus=2 hog_threads=4
+[PASS] bench under CPU load: all proposals PERMIT
+---- /dev/zg/status ----
+zg-agent version=1.3.0 simulation_only=1
+uptime_ms=12329
+sched=SCHED_FIFO prio=50
+requests=4521 permit=4466 reject=27 stop=19 indeterminate=15
+malformed=12 pings=7 disconnects=6
+latched=0 watchdog_armed=0 watchdog_ms=500 watchdog_trips=2
+deadline_us=5000 deadline_misses=131
+operator_gid=3000 resets_allowed=16 resets_refused=3
+site_stop=0 site_stops=1 site_clears=1 site_clears_refused=1
+serving_prio last=50 min=50 max=50
+latency_ns p50=119760 p99=11849102 max=30168220 samples=4096
+evidence_path=/data/zg/zg-agent-1797249655-442388.jsonl evidence_written=3606 evidence_dropped=0
+robots=1 capacity=16 forget_after_ms=3000 refused_table_full=2 refused_other=5 forgotten=17
+robot id=robot-1 latched=0 armed=0 last_seq=4543 requests=4442 permit=4421 reject=20 stop=1 indeterminate=0 watchdog_trips=1 idle_ms=67
+------------------------
+[PASS] status resmgr readable
+[PASS] agent at SCHED_FIFO  -- see status above
+EVIDENCE_PATH=/data/zg/zg-agent-1797249655-442388.jsonl
+AGENT_DEADLINE_MISSES=131
+[PASS] no evidence records dropped  -- evidence_dropped=0
+[PASS] status node is read-only
+ZG-SELFTEST RESULT: PASS (111 passed, 0 failed)
+ZG-BOOT selftest exit=0
+ZG-BOOT zg-drive multi-robot scenarios
+ZG-BOOT drive two-robots-clear: ZG-DRIVE RESULT: COMPLETED steps=31 moved=62 robots=2 arrived=2 last_verdict=PERMIT reason=- site_stop=0
+ZG-BOOT drive two-robots-person: ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=36 robots=2 arrived=1 last_verdict=STOP_REQUESTED reason=PERSON_IN_PROTECTIVE_ENVELOPE site_stop=0
+ZG-BOOT drive robot-estop: ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=37 robots=2 arrived=1 last_verdict=STOP_REQUESTED reason=EMERGENCY_LATCHED site_stop=0
+ZG-BOOT drive site-stop: ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=12 robots=2 arrived=0 last_verdict=STOP_REQUESTED reason=SITE_STOP_ACTIVE site_stop=1
+ZG-BOOT drive estop-and-site-stop: ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=37 robots=2 arrived=1 last_verdict=STOP_REQUESTED reason=EMERGENCY_LATCHED site_stop=0
+ZG-BOOT drive five-robots-three-stopped: ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=79 robots=5 arrived=2 last_verdict=STOP_REQUESTED reason=PERSON_IN_PROTECTIVE_ENVELOPE site_stop=0
+ZG-BOOT drive head-on: ZG-DRIVE RESULT: MAX_STEPS steps=80 moved=29 robots=2 arrived=0 last_verdict=STOP_REQUESTED reason=OBSTACLE_IN_PROTECTIVE_ENVELOPE site_stop=0
+ZG-BOOT drive exit=0
+ZG-BOOT stopping agent (SIGTERM) to flush evidence
+ZG-BOOT agent log:
+[zg-agent] ready name=zg-agent chid=1 policy=SCHED_FIFO prio=50 watchdog=500ms deadline=5000us evidence=/data/zg/zg-agent-1797249655-442388.jsonl[zg-agent] status resource manager at /dev/zg/status
+
+[zg-agent] RESET refused (refused_not_operator) from pid 475158; latches stay
+[zg-agent] RESET refused (refused_not_operator) from pid 479254; latches stay
+[zg-agent] WATCHDOG: no traffic from robot robot-b for > 500 ms -> its emergency latch
+[zg-agent] RESET refused (refused_not_operator) from pid 483352; latches stay
+[zg-agent] site-wide STOP set
+[zg-agent] SITE CLEAR refused (refused_not_operator) from pid 491544; the site-wide STOP stays
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] WATCHDOG: no traffic from robot robot-1 for > 500 ms -> its emergency latch
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] site-wide STOP set
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] site-wide STOP set
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] WATCHDOG: no traffic from robot robot-01 for > 500 ms -> its emergency latch
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] WATCHDOG: no traffic from robot robot-01 for > 500 ms -> its emergency latch
+[zg-agent] WATCHDOG: no traffic from robot robot-03 for > 500 ms -> its emergency latch
+[zg-agent] WATCHDOG: no traffic from robot robot-02 for > 500 ms -> its emergency latch
+[zg-agent] WATCHDOG: no traffic from robot robot-04 for > 500 ms -> its emergency latch
+[zg-agent] WATCHDOG: no traffic from robot robot-05 for > 500 ms -> its emergency latch
+[zg-agent] site-wide STOP lifted by an operator
+[zg-agent] WATCHDOG: no traffic from robot robot-01 for > 500 ms -> its emergency latch
+[zg-agent] WATCHDOG: no traffic from robot robot-02 for > 500 ms -> its emergency latch
+[zg-agent] shutting down
+ZG-BOOT slog2 (zg-agent):
+Dec 14 12:00:56.145                zg_agent.442388                 main*     0  ready name=zg-agent chid=1 policy=SCHED_FIFO prio=50 watchdog=500ms deadline=5000us evidence=/data/zg/zg-agent-1797249655-442388.jsonl
+ZG-BOOT evidence file: /data/zg/zg-agent-1797249655-442388.jsonl
+-rw-r--r--  1 root root 4013970 2026-12-14 12:01 /data/zg/zg-agent-1797249655-442388.jsonl
+ZG-BOOT last evidence lines:
+{"component_id":"zg-agent","component_version":"1.3.0","event_id":"ev-agent-5631","kind":"SERVICE_HEALTH","monotonic_timestamp_ns":36773387747,"payload_hash":"fd83ccee1fe60879c1409e9634841bd8bde45a1f4
+{"component_id":"zg-agent","component_version":"1.3.0","event_id":"ev-agent-5632","kind":"SERVICE_HEALTH","monotonic_timestamp_ns":36773387747,"payload_hash":"3db10c58e67bf3b9cbc63b07726829441e6f02cee
+{"component_id":"zg-agent","component_version":"1.3.0","event_id":"ev-agent-5633","kind":"SERVICE_HEALTH","monotonic_timestamp_ns":37941728312,"payload_hash":"488fe4c23e1998cafd3744f56fd5783b6dc65dd90
+ZG-BOOT verifying evidence hash chain with zg-cli
+[zg-cli] Verifying: /data/zg/zg-agent-1797249655-442388.jsonl
+[zg-cli] PASS — chain intact, 5633 events verified.
+ZG-BOOT verify exit=0
+ZG-BOOT native scenario runs (zg-cli built for QNX)
+[zg-cli] run-scenario: normal-delivery
+[zg-cli] max_ticks=5  out=/data/zg/normal-delivery.jsonl
+[zg-cli] *** SIMULATION ONLY — NO PHYSICAL ROBOT CONTROL ***
+[zg-cli] Verifying: /data/zg/normal-delivery.jsonl
+[zg-cli] PASS — chain intact, 3 events verified.
+[zg-cli] run-scenario: person-in-path
+[zg-cli] max_ticks=5  out=/data/zg/person-in-path.jsonl
+[zg-cli] *** SIMULATION ONLY — NO PHYSICAL ROBOT CONTROL ***
+[zg-cli] Verifying: /data/zg/person-in-path.jsonl
+[zg-cli] PASS — chain intact, 3 events verified.
+[zg-cli] run-scenario: restricted-zone
+[zg-cli] max_ticks=5  out=/data/zg/restricted-zone.jsonl
+[zg-cli] *** SIMULATION ONLY — NO PHYSICAL ROBOT CONTROL ***
+[zg-cli] Verifying: /data/zg/restricted-zone.jsonl
+[zg-cli] PASS — chain intact, 2 events verified.
+[zg-cli] run-scenario: emergency-latched
+[zg-cli] max_ticks=5  out=/data/zg/emergency-latched.jsonl
+[zg-cli] *** SIMULATION ONLY — NO PHYSICAL ROBOT CONTROL ***
+[zg-cli] Verifying: /data/zg/emergency-latched.jsonl
+[zg-cli] PASS — chain intact, 3 events verified.
+[zg-cli] run-scenario: stale-perception
+[zg-cli] max_ticks=5  out=/data/zg/stale-perception.jsonl
+[zg-cli] *** SIMULATION ONLY — NO PHYSICAL ROBOT CONTROL ***
+[zg-cli] Verifying: /data/zg/stale-perception.jsonl
+[zg-cli] PASS — chain intact, 3 events verified.
+[zg-cli] MULTI RESULT: PASS
+[zg-cli] MULTI RESULT: PASS
+[zg-cli] MULTI RESULT: PASS
+[zg-cli] MULTI RESULT: PASS
+[zg-cli] MULTI RESULT: PASS
+[zg-cli] MULTI RESULT: PASS
+[zg-cli] MULTI RESULT: PASS
+ZG-BOOT scenarios exit=0
+ZG-BOOT restarting agent for interactive use
+ZG-BOOT RESULT: PASS
+ZG-BOOT DONE
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:24
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

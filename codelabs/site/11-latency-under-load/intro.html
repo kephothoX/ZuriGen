@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 11: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="11-latency-under-load/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 11</p><ol>
+<li data-page="11-latency-under-load/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="11-latency-under-load/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 11: Latency and deadlines under CPU load</p>
+<progress class="bar" value="1" max="6">Page 1 of 6</progress><p class="where">Page 1 of 6</p>
+<article>
+<h1>Lab 11 — Latency and deadlines under CPU load</h1>
+<p class="meta"><span class="badge">Level: Advanced</span> <span class="badge">Runs on: QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB11 PASS</code></span></p>
+<p><strong>Goal:</strong> measure message round-trip time on an idle and a busy machine, report percentiles and count deadline misses.</p>
+<p><strong>Level:</strong> advanced. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM), as root.</p>
+<p><strong>What you will write:</strong> two small functions in <code>starter/lab11_latency.cpp</code>: <code>percentile</code> (TODO 1) and <code>count_misses</code> (TODO 2).</p>
+<p><strong>Files:</strong> <code>starter/lab11_latency.cpp</code> (you edit this), <code>solution/lab11_latency.cpp</code> (peek only when stuck).</p>
+<h2>Background: why percentiles</h2>
+<p>An average hides the slow cases, and a safety decision is judged by its slow cases. <code>zg-agent</code> therefore reports <code>p50</code>, <code>p99</code> and <code>max</code> latency and a <strong>deadline miss</strong> counter in <code>/dev/zg/status</code> (<code>cat /dev/zg/status</code> on the target). The miss counter increases when a decision takes longer than the configured deadline (5000 microseconds by default). This lab does the same measurement in miniature. A server thread at priority 50 answers a client thread at priority 30. First the machine is idle; then four busy-loop threads at priority 10 keep the CPUs occupied. Because the client and server both run above the hogs, the loaded numbers should stay close to the idle ones. That is what priorities are for.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Read the program &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

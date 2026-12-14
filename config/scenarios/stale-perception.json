@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "stale-perception",
+  "description": "Observation age exceeds the configured 250ms freshness threshold — result is INDETERMINATE.",
+  "expected_verdict": "INDETERMINATE",
+  "setup": {
+    "robot": {
+      "initial_x": 1.0,
+      "initial_y": 5.0,
+      "mode": "NAVIGATING",
+      "health": "OK",
+      "localization_valid": true
+    },
+    "mission": {
+      "type": "SUPPLY_DELIVERY",
+      "destination_id": "delivery-station",
+      "priority": "NORMAL",
+      "authorized_zones": ["public-corridor"]
+    },
+    "proposal": {
+      "start_x": 1.0,
+      "start_y": 5.0,
+      "end_x": 9.0,
+      "end_y": 5.0,
+      "speed_mps": 0.5
+    },
+    "observations": [
+      {
+        "source": "SIMULATOR",
+        "age_ms": 500,
+        "confidence": 0.95,
+        "sensor_healthy": true,
+        "detections": [],
+        "note": "Observation is 500ms old — exceeds 250ms threshold"
+      }
+    ],
+    "emergency_latched": false
+  }
+}

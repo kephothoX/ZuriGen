@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "camera_id": "corridor-cam-synthetic",
+  "image_width": 400,
+  "image_height": 100,
+  "homography_image_to_map": [
+    0.05,  0.0,   0.0,
+    0.0,  -0.05, 10.0,
+    0.0,   0.0,   1.0
+  ],
+  "valid_map_region": [0.0, 5.0, 20.0, 10.0],
+  "derivation": "Synthetic top-down camera, 20 px per metre. Column u -> x = u / 20. Row v -> y = 10 - v / 20 (image rows grow downwards, map y grows upwards). See config/vision/README.md."
+}

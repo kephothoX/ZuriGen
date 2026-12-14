@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 12: Step 13 — Make the real change on a copy - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="12-capstone/step-13.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 12</p><ol>
+<li data-page="12-capstone/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-01.html"><a href="step-01.html">Step 1 — Build the picture</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-02.html"><a href="step-02.html">Step 2 — Domain: the vocabulary</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-03.html"><a href="step-03.html">Step 3 — Geometry: touching counts</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-04.html"><a href="step-04.html">Step 4 — Policy: the pure function</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-05.html"><a href="step-05.html">Step 5 — Simulator: the world and the single permit gate</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-06.html"><a href="step-06.html">Step 6 — Evidence: the hash chain</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-07.html"><a href="step-07.html">Step 7 — Transport: frames and CRC</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-08.html"><a href="step-08.html">Step 8 — The QNX agent</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-09.html"><a href="step-09.html">Step 9 — The dashboard</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-10.html"><a href="step-10.html">Step 10 — Run the starter and read the checks</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-11.html"><a href="step-11.html">Step 11 — Write the rule</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-12.html"><a href="step-12.html">Step 12 — Rule order</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-13.html"><a href="step-13.html">Step 13 — Make the real change on a copy</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/step-14.html"><a href="step-14.html">Step 14 — Follow the change outward</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="12-capstone/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 12: Capstone: add a safety rule end to end</p>
+<progress class="bar" value="14" max="16">Page 14 of 16</progress><p class="where">Page 14 of 16</p>
+<article>
+<h1>Step 13 — Make the real change on a copy</h1>
+<p>Do this on a <strong>copy</strong> of the repository (for example <code>Copy-Item</code> the folder without <code>build\</code>), never on the shipped tree. These are the edits.</p>
+<ol>
+<li><code>libs/domain/include/zg/domain/enums.hpp</code>: append <code>ZONE_SPEED_LIMIT_EXCEEDED</code> as the last <code>ReasonCode</code> (after <code>SITE_STOP_ACTIVE</code>).</li>
+<li><code>libs/domain/src/enums.cpp</code>: add <code>case ReasonCode::ZONE_SPEED_LIMIT_EXCEEDED: return &quot;ZONE_SPEED_LIMIT_EXCEEDED&quot;;</code>.</li>
+<li><code>libs/policy/include/zg/policy/policy_config.hpp</code>: add <code>double max_speed_mps{0.0};</code> to the end of <code>ZoneDefinition</code> (0 means the zone has no limit of its own). Because it is last and has a default, the existing <code>{zone_id, kind, boundary, {...}}</code> initialisers still compile.</li>
+<li><code>libs/policy/src/policy_config.cpp</code>: in <code>is_valid()</code>, reject a zone whose <code>max_speed_mps</code> is not finite or is negative.</li>
+<li><code>libs/policy/include/zg/policy/evaluator.hpp</code> and <code>libs/policy/src/evaluator.cpp</code>: declare and write <code>check_zone_speed</code>. It loops over <code>ctx.config-&gt;zones</code>, skips zones with <code>max_speed_mps &lt;= 0</code>, tests <code>segment_intersects_polygon(action_segment(ctx), zone.boundary)</code> and returns <code>make_rejection(ctx, Verdict::REJECT, {ReasonCode::ZONE_SPEED_LIMIT_EXCEEDED}, &quot;...&quot;)</code> when the requested speed is greater than the zone's limit.</li>
+<li>In <code>PolicyEvaluator::evaluate</code>, add <code>if (auto d = check_zone_speed(ctx)) return *d;</code> directly after the <code>check_speed</code> line.</li>
+<li><code>libs/policy/tests/test_evaluator.cpp</code>: add a <code>TEST</code> that puts a zone with <code>max_speed_mps = 0.2</code> into a copy of the test config and checks three cases: outside the zone gives <code>PERMIT</code>, inside at 0.3 m/s gives <code>REJECT</code> with the new reason, inside at exactly 0.2 m/s gives <code>PERMIT</code>. Then build the copy and run its tests. These edits were applied to a copy of this repository to check them: the build had no warnings, and the whole test suite passed, including the new zone test and the lab 12 solution. You can confirm the same on your copy with <code>ctest --test-dir &lt;your build folder&gt; -R PolicyEvaluator</code>.</li>
+</ol>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-12.html">&larr; Back: Step 12 — Rule order</a><a class="pager-link pager-next" rel="next" href="step-14.html">Next: Step 14 — Follow the change outward &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

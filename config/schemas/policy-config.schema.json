@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zurigenmedassist.example/schemas/policy-config.schema.json",
+  "title": "ZuriGen MedAssist Policy Configuration",
+  "description": "JSON Schema (draft-07) for validating ZuriGen MedAssist robot supervision policy files.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "policy_id",
+    "policy_version",
+    "simulation_only",
+    "max_observation_age_ms",
+    "minimum_observation_confidence",
+    "max_linear_speed_mps",
+    "protective_radius_m",
+    "default_on_stale_observation",
+    "zones"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version in MAJOR.MINOR format.",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "policy_id": {
+      "type": "string",
+      "description": "Unique identifier for this policy.",
+      "minLength": 1
+    },
+    "policy_version": {
+      "type": "string",
+      "description": "Semantic version of this policy (MAJOR.MINOR.PATCH).",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "simulation_only": {
+      "type": "boolean",
+      "description": "Must be true for MVP. Prevents accidental use with real hardware.",
+      "const": true
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of this policy."
+    },
+    "max_observation_age_ms": {
+      "type": "integer",
+      "description": "Maximum acceptable age of a sensor observation in milliseconds. Observations older than this yield INDETERMINATE.",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "minimum_observation_confidence": {
+      "type": "number",
+      "description": "Minimum confidence score [0.0, 1.0] required for a valid observation.",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "max_linear_speed_mps": {
+      "type": "number",
+      "description": "Maximum permitted robot linear speed in metres per second.",
+      "minimum": 0.01,
+      "maximum": 5.0
+    },
+    "protective_radius_m": {
+      "type": "number",
+      "description": "Radius in metres of the robot's protective envelope. Detections within this radius trigger STOP_REQUESTED.",
+      "minimum": 0.1,
+      "maximum": 10.0
+    },
+    "default_on_stale_observation": {
+      "type": "string",
+      "description": "Verdict to issue when all observations are stale.",
+      "enum": ["INDETERMINATE", "STOP_REQUESTED"]
+    },
+    "evaluation_order": {
+      "type": "array",
+      "description": "Ordered list of rule-group names applied during policy evaluation.",
+      "items": { "type": "string" }
+    },
+    "zones": {
+      "type": "array",
+      "description": "Zone definitions referenced by this policy.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["zone_id", "kind", "authorized_missions"],
+        "additionalProperties": true,
+        "properties": {
+          "zone_id": {
+            "type": "string",
+            "description": "Unique identifier for this zone, must match a zone in the map file.",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "description": "Zone classification.",
+            "enum": ["PUBLIC", "RESTRICTED", "TEMPORARY_CLOSURE"]
+          },
+          "authorized_missions": {
+            "type": "array",
+            "description": "Mission types permitted to traverse this zone. Empty means no missions are authorized.",
+            "items": { "type": "string" }
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of this zone entry."
+          }
+        }
+      }
+    }
+  }
+}

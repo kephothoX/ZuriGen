@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 04: Step 2 — Write camera_frame() - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="04-perception-adapter/step-02.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 04</p><ol>
+<li data-page="04-perception-adapter/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-02.html"><a href="step-02.html">Step 2 — Write camera_frame()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-03.html"><a href="step-03.html">Step 3 — Read the fail-closed rule that matters most</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-04.html"><a href="step-04.html">Step 4 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-05.html"><a href="step-05.html">Step 5 — Optional: the same code on QNX</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 04: The perception adapter: detections to observations</p>
+<progress class="bar" value="3" max="7">Page 3 of 7</progress><p class="where">Page 3 of 7</p>
+<article>
+<h1>Step 2 — Write camera_frame()</h1>
+<p>Open <code>starter/lab04_perception.cpp</code>. The comment above <code>camera_frame()</code> lists the five fields of <code>FrameDetections</code> to fill in. Two of them need thought:</p>
+<ul>
+<li><code>capture_timestamp_ns</code> is the time the frame was captured on the policy's clock. The program asks for a frame "just before the next step", and <code>age_ms</code> makes it older.</li>
+<li><code>frame_width</code> and <code>frame_height</code> must match the size the calibration was made for (400 by 100). Change one of them and watch the observation become unhealthy. Rebuild and run. The program then walks through four steps:</li>
+</ul>
+<ol>
+<li>Load the calibration and check that pixel (240, 50) maps to (12, 7.5).</li>
+<li>Turn a person blob into a map-space detection. The robot stops.</li>
+<li>Stale, occluded, undecodable and missing frames each give <code>INDETERMINATE</code> with a distinct reason code.</li>
+<li>A clear frame leads to movement only through the permit gate: one step to issue the permit, one step to execute it.</li>
+</ol>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-01.html">&larr; Back: Step 1 — Build and run the starter</a><a class="pager-link pager-next" rel="next" href="step-03.html">Next: Step 3 — Read the fail-closed rule that matters most &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

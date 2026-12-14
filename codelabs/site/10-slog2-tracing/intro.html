@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 10: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="10-slog2-tracing/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 10</p><ol>
+<li data-page="10-slog2-tracing/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="10-slog2-tracing/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="10-slog2-tracing/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="10-slog2-tracing/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="10-slog2-tracing/step-04.html"><a href="step-04.html">Step 4 — Trace it with the Momentics System Profiler</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="10-slog2-tracing/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 10: slog2 logging and kernel tracing</p>
+<progress class="bar" value="1" max="6">Page 1 of 6</progress><p class="where">Page 1 of 6</p>
+<article>
+<h1>Lab 10 — slog2 logging and kernel tracing</h1>
+<p class="meta"><span class="badge">Level: Advanced</span> <span class="badge">Runs on: QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB10 PASS</code></span></p>
+<p><strong>Goal:</strong> write structured records to the QNX system logger, read them back, and see how a kernel trace shows the same program in Momentics.</p>
+<p><strong>Level:</strong> advanced. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM).</p>
+<p><strong>What you will write:</strong> two functions in <code>starter/lab10_slog2.cpp</code>: <code>open_log</code> (TODO 1) and <code>log_record</code> (TODO 2).</p>
+<p><strong>Files:</strong> <code>starter/lab10_slog2.cpp</code> (you edit this), <code>solution/lab10_slog2.cpp</code> (peek only when stuck).</p>
+<h2>Background: slog2 and tracing</h2>
+<p><strong>slog2</strong> is the QNX system logger. A program registers a <em>buffer set</em> (one or more named ring buffers in shared memory) and writes records with <code>slog2f</code>, each with a severity from <code>SLOG2_SHUTDOWN</code> down to <code>SLOG2_DEBUG2</code>. Anyone can read the records with <code>slog2info</code>. <code>zg-agent</code> logs its start-up, refused RESETs and watchdog events this way. Two facts that cost time if you do not know them (both seen on the test VM):</p>
+<ul>
+<li><code>slogger2</code> turns <code>-</code> in a buffer set name into <code>_</code>. A set registered as <code>zg-lab10</code> is listed as <code>zg_lab10.&lt;pid&gt;</code>, and <code>slog2info -b zg-lab10</code> finds nothing. This lab registers <code>zg_lab10</code>.</li>
+<li>Records stay readable after the program exits (the buffer set is listed with the pid as a suffix), and every run adds a new set. A <strong>kernel trace</strong> is different: it records what the kernel did (thread state changes, message passing, scheduling) with timestamps, and is read in the Momentics System Profiler. The program inserts one user event with <code>trace_logf</code> so you can find your own program in a trace.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Read the program &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

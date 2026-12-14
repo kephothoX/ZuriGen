@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 03: Step 4 — Read the output against the code - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="03-policy-supervisor/step-04.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 03</p><ol>
+<li data-page="03-policy-supervisor/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-02.html"><a href="step-02.html">Step 2 — Write baseline()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-03.html"><a href="step-03.html">Step 3 — Write add_person()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-04.html"><a href="step-04.html">Step 4 — Read the output against the code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/step-05.html"><a href="step-05.html">Step 5 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="03-policy-supervisor/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 03: The deterministic policy supervisor</p>
+<progress class="bar" value="5" max="7">Page 5 of 7</progress><p class="where">Page 5 of 7</p>
+<article>
+<h1>Step 4 — Read the output against the code</h1>
+<p>Each block after the baseline changes one thing and shows which rule catches it, with the evaluator's own explanation:</p>
+<pre><code>[PASS] person inside the protective envelope  -- STOP_REQUESTED PERSON_IN_PROTECTIVE_ENVELOPE
+       why: Person detection &#x27;det-person&#x27; is within protective radius 1.200000 m of proposed segment ...
+[PASS] segment touching the restricted zone boundary  -- REJECT RESTRICTED_ZONE_INTERSECTION
+[PASS] stale observation  -- INDETERMINATE OBSERVATION_STALE</code></pre>
+<p>Notice three things:</p>
+<ol>
+<li><strong>Touching is intersecting.</strong> A segment that ends exactly on the restricted zone's edge is rejected.</li>
+<li><strong>Unknown is not clear.</strong> No observation gives <code>INDETERMINATE</code>, never PERMIT.</li>
+<li><strong>Order matters.</strong> With an emergency, a person and excess speed all present, only <code>EMERGENCY_LATCHED</code> is reported, because the emergency rule comes first. A PERMIT is bound to one action ID, robot, sequence number and policy hash. The simulator executes only a matching, unexpired permit. That is the single permit gate.</li>
+</ol>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-03.html">&larr; Back: Step 3 — Write add_person()</a><a class="pager-link pager-next" rel="next" href="step-05.html">Next: Step 5 — Experiment &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

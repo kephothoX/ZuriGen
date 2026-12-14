@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 09: Step 1 — Read the program - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="09-client-identity/step-01.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 09</p><ol>
+<li data-page="09-client-identity/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="09-client-identity/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="09-client-identity/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="09-client-identity/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="09-client-identity/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="09-client-identity/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 09: Client identity and operator authorization</p>
+<progress class="bar" value="2" max="6">Page 2 of 6</progress><p class="where">Page 2 of 6</p>
+<article>
+<h1>Step 1 — Read the program</h1>
+<p>The server is a single-threaded loop around <code>MsgReceive</code> (the <code>name_open</code> handshake is handled the same way as in lab 01). The program forks three clients one after another:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Client</th><th>Expected</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>root, with group 3000 (the operator group) added</td><td>allowed</td></tr>
+<tr><td>2</td><td>user and group 65534, no operator group</td><td><code>EPERM</code></td></tr>
+<tr><td>3</td><td>root, with all supplementary groups removed</td><td><code>EPERM</code></td></tr>
+</tbody></table></div>
+<p>Each child exits 0 when it saw the outcome it expected, and the parent turns that into a check.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="intro.html">&larr; Back: Overview</a><a class="pager-link pager-next" rel="next" href="step-02.html">Next: Step 2 — Run it, with a script or from Momentics &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

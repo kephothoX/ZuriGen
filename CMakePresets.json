@@ -1,0 +1,117 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "host-toolchain",
+      "hidden": true,
+      "description": "Puts MSYS2 UCRT64 first on PATH so g++'s cc1plus loads MSYS2's own DLLs (libgmp, libzstd, libwinpthread), not same-named older copies elsewhere on PATH (e.g. PostgreSQL\\bin). The extra entry is ignored on Linux/macOS.",
+      "environment": {
+        "PATH": "C:/msys64/ucrt64/bin${pathListSep}$penv{PATH}"
+      }
+    },
+    {
+      "name": "host-debug",
+      "inherits": "host-toolchain",
+      "displayName": "Host — Debug",
+      "description": "Local development build with all tests enabled, debug symbols, no QNX.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ZURIGENMEDASSIST_BUILD_TESTS": "ON",
+        "ZURIGENMEDASSIST_BUILD_UI": "ON",
+        "ZURIGENMEDASSIST_QNX_TARGET": "OFF"
+      }
+    },
+    {
+      "name": "host-release",
+      "inherits": "host-toolchain",
+      "displayName": "Host — Release",
+      "description": "Optimised host build with tests still enabled.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ZURIGENMEDASSIST_BUILD_TESTS": "ON",
+        "ZURIGENMEDASSIST_BUILD_UI": "ON",
+        "ZURIGENMEDASSIST_QNX_TARGET": "OFF"
+      }
+    },
+    {
+      "name": "qnx-x86_64",
+      "displayName": "QNX 8.0 — x86_64 Release (QEMU/KVM image)",
+      "description": "Cross-compile for QNX 8.0 x86_64 (runs at near-native speed in QEMU with KVM). Requires the SDP environment (qnxsdp-env).",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/qnx-x86_64",
+      "condition": {
+        "type": "notEquals",
+        "lhs": "$env{QNX_HOST}",
+        "rhs": ""
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/targets/qnx/toolchain-qnx8-x86_64.cmake",
+        "ZURIGENMEDASSIST_BUILD_TESTS": "OFF",
+        "ZURIGENMEDASSIST_BUILD_UI": "OFF",
+        "ZURIGENMEDASSIST_QNX_TARGET": "ON"
+      }
+    },
+    {
+      "name": "qnx-release",
+      "displayName": "QNX 8.0 — Release (cross-compile)",
+      "description": "Cross-compile for QNX 8.0 AArch64. Requires QNX_HOST and QNX_TARGET environment variables.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/qnx-release",
+      "condition": {
+        "type": "notEquals",
+        "lhs": "$env{QNX_HOST}",
+        "rhs": ""
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/targets/qnx/toolchain-qnx8-aarch64.cmake",
+        "ZURIGENMEDASSIST_BUILD_TESTS": "OFF",
+        "ZURIGENMEDASSIST_BUILD_UI": "OFF",
+        "ZURIGENMEDASSIST_QNX_TARGET": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "qnx-x86_64",
+      "configurePreset": "qnx-x86_64"
+    },
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug"
+    },
+    {
+      "name": "host-release",
+      "configurePreset": "host-release"
+    },
+    {
+      "name": "qnx-release",
+      "configurePreset": "qnx-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": false
+      }
+    },
+    {
+      "name": "host-release",
+      "configurePreset": "host-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

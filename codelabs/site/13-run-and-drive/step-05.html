@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 13: Step 5 — Think about it - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="13-run-and-drive/step-05.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 13</p><ol>
+<li data-page="13-run-and-drive/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-01.html"><a href="step-01.html">Step 1 — Read the pieces</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-02.html"><a href="step-02.html">Step 2 — Run the checks, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-04.html"><a href="step-04.html">Step 4 — Drive the real agent with your code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-05.html"><a href="step-05.html">Step 5 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 13: Run and drive ZuriGen on QEMU</p>
+<progress class="bar" value="6" max="7">Page 6 of 7</progress><p class="where">Page 6 of 7</p>
+<article>
+<h1>Step 5 — Think about it</h1>
+<ul>
+<li>Why does the exchange return <code>ok = false</code> for a frame with a bad CRC, instead of trying to read the verdict anyway? What would a corrupted PERMIT do to the robot?</li>
+<li>Run <code>zg-drive</code> without <code>--operator-gid</code> and press <code>e</code>, then <code>c</code>. Which line tells you the reset was refused, and where in your code did the <code>EPERM</code> come from?</li>
+<li><code>DriveSession</code> pings the agent at the start, naming its robot. The agent latches that robot 500 ms after its last message. What does that mean for the robot when <code>zg-drive</code> crashes, and for a second robot that is still being driven?</li>
+<li>The site-wide STOP does not name a robot. What does <code>z</code> do to a robot whose own e-stop is latched, and why? What does <code>c</code> do to the site-wide STOP?</li>
+<li>In <code>head-on</code>, each robot sees the other as an obstacle and both stop. Nothing makes one of them give way. Why is that the supervisor's correct behaviour, and where would a rule like "robot-01 goes first" belong?</li>
+<li>The gate is its own file so that this lab can replace it. What would break if the check "<code>reply.seq == gate.armed_sequence</code>" were missing and a late reply arrived for an older proposal?</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-04.html">&larr; Back: Step 4 — Drive the real agent with your code</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

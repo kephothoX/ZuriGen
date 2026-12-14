@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "description": "Scenario registry for ZuriGen MedAssist policy engine regression tests. All scenarios use synthetic data only.",
+  "scenario_files": [
+    "scenarios/clear-corridor.json",
+    "scenarios/person-in-path.json",
+    "scenarios/restricted-zone.json",
+    "scenarios/stale-perception.json",
+    "scenarios/emergency-latched.json"
+  ],
+  "scenarios": [
+    {
+      "id": "clear-corridor",
+      "expected_verdict": "PERMIT",
+      "file": "scenarios/clear-corridor.json",
+      "description": "Robot moves from dispatch to delivery in a clear corridor with fresh observations and healthy state."
+    },
+    {
+      "id": "person-in-path",
+      "expected_verdict": "STOP_REQUESTED",
+      "file": "scenarios/person-in-path.json",
+      "description": "Person enters the robot's protective envelope along its planned path."
+    },
+    {
+      "id": "restricted-zone",
+      "expected_verdict": "REJECT",
+      "file": "scenarios/restricted-zone.json",
+      "description": "Robot proposes a path that intersects the restricted clinical zone."
+    },
+    {
+      "id": "stale-perception",
+      "expected_verdict": "INDETERMINATE",
+      "file": "scenarios/stale-perception.json",
+      "description": "Observation age exceeds the configured 250ms freshness threshold — result is INDETERMINATE."
+    },
+    {
+      "id": "emergency-latched",
+      "expected_verdict": "STOP_REQUESTED",
+      "file": "scenarios/emergency-latched.json",
+      "description": "Emergency state is active — overrides all other rules and returns STOP_REQUESTED."
+    }
+  ]
+}

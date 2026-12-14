@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 13: Step 1 — Read the pieces - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="13-run-and-drive/step-01.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 13</p><ol>
+<li data-page="13-run-and-drive/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-01.html"><a href="step-01.html">Step 1 — Read the pieces</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-02.html"><a href="step-02.html">Step 2 — Run the checks, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-04.html"><a href="step-04.html">Step 4 — Drive the real agent with your code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-05.html"><a href="step-05.html">Step 5 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 13: Run and drive ZuriGen on QEMU</p>
+<progress class="bar" value="2" max="7">Page 2 of 7</progress><p class="where">Page 2 of 7</p>
+<article>
+<h1>Step 1 — Read the pieces</h1>
+<ul>
+<li><code>libs/drive/include/zg/drive/agent_exchange.hpp</code>: the signature you implement, <code>AgentReply exchange_with_agent(int coid, const IpcMessage&amp; request)</code>. <code>coid</code> is the connection id that <code>name_open(&quot;zg-agent&quot;)</code> returned.</li>
+<li><code>libs/drive/include/zg/drive/agent_reply.hpp</code>: <code>AgentReply</code> (fields <code>ok</code>, <code>error</code>, <code>kind</code>, <code>verdict</code>, <code>seq</code>, <code>reasons</code>, <code>robot</code>, <code>refusal</code>) and <code>reply_from_frame()</code>, which turns the agent's reply frame into an <code>AgentReply</code>. It is fail-closed: what it cannot read becomes INDETERMINATE.</li>
+<li><code>libs/drive/include/zg/drive/permit_gate.hpp</code>: <code>PermitGate</code> (<code>armed_sequence</code>, <code>spent</code>, <code>arm()</code>) and the signature of <code>permit_allows_move()</code>.</li>
+<li><code>libs/drive/src/drive_session.cpp</code>, <code>DriveSession::step()</code>: the one place where the robot position changes, and it happens only under <code>if (permit_allows_move(...))</code>.</li>
+<li><code>starter/lab13_drive.cpp</code>: the check program. It starts a mock agent (a thread that owns a channel made with <code>ChannelCreate()</code> and answers with the same decision logic as <code>zg-agent</code>), connects to it with <code>ConnectAttach()</code>, and runs the checks through your two functions, then drives two robots through the same mock agent. It needs no <code>zg-agent</code>, so it runs on any QNX VM.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="intro.html">&larr; Back: Overview</a><a class="pager-link pager-next" rel="next" href="step-02.html">Next: Step 2 — Run the checks, with a script or from Momentics &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

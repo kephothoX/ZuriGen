@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 06: Step 5 — Replay a recorded scenario - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="06-evidence-replay/step-05.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 06</p><ol>
+<li data-page="06-evidence-replay/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-02.html"><a href="step-02.html">Step 2 — Write write_lines()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-03.html"><a href="step-03.html">Step 3 — Read the tamper results</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-04.html"><a href="step-04.html">Step 4 — Know the limit</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/step-05.html"><a href="step-05.html">Step 5 — Replay a recorded scenario</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="06-evidence-replay/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 06: Evidence integrity and replay</p>
+<progress class="bar" value="6" max="7">Page 6 of 7</progress><p class="where">Page 6 of 7</p>
+<article>
+<h1>Step 5 — Replay a recorded scenario</h1>
+<pre><code class="language-powershell">$cli = &quot;.\build\host-release\apps\zg-cli\zg-cli.exe&quot;
+&amp; $cli run-scenario person-in-path --ticks 5 --out $env:TEMP\lab06.jsonl
+&amp; $cli verify $env:TEMP\lab06.jsonl
+&amp; $cli replay $env:TEMP\lab06.jsonl
+&amp; $cli report $env:TEMP\lab06.jsonl --format html --out $env:TEMP\lab06.html</code></pre>
+<p><code>replay</code> re-runs the deterministic scenario and compares verdicts and reason codes with the recording. The dashboard's <strong>Replay check</strong> does the same for an interactive session, including every fault you injected.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-04.html">&larr; Back: Step 4 — Know the limit</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 01: Step 4 — Run it, with a script or from Momentics - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="01-native-ipc/step-04.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 01</p><ol>
+<li data-page="01-native-ipc/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-01.html"><a href="step-01.html">Step 1 — Read the protocol (<code>lab01_protocol.hpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-02.html"><a href="step-02.html">Step 2 — Read the starter server (<code>starter/lab01_server.cpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-03.html"><a href="step-03.html">Step 3 — Write the three TODOs</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-04.html"><a href="step-04.html">Step 4 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-05.html"><a href="step-05.html">Step 5 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-06.html"><a href="step-06.html">Step 6 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 01: QNX native IPC: a server and a client</p>
+<progress class="bar" value="5" max="8">Page 5 of 8</progress><p class="where">Page 5 of 8</p>
+<article>
+<h1>Step 4 — Run it, with a script or from Momentics</h1>
+<p>You need a running QNX VM. <code>targets/qnx/momentics/start-vm.ps1</code> starts one; to let the script below log in, build the image with <code>-SshIdent &lt;your public key&gt;</code>.</p>
+<p><strong>With the script.</strong> It builds with the same CMake command Momentics uses, copies the programs to the VM, starts the server, runs the client and always stops the server again:</p>
+<pre><code class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 01 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished server (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 01 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519</code></pre>
+<p>Use the SSH port your VM was started with. The script exits with 0 and prints <code>RESULT lab 01 (...): PASS</code> only when the client printed <code>ZG-LAB01 PASS</code>.</p>
+<p><strong>With Momentics.</strong> Import the shared run configurations once (see <code>codelabs/momentics/README.md</code>), then:</p>
+<ol>
+<li>Build the project.</li>
+<li><strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>, choose <code>ZG_Lab01_Server</code> and click Run. The server keeps running.</li>
+<li>Run <code>ZG_Lab01_Client</code>. Its console shows the checks and ends with <code>ZG-LAB01 PASS</code> or <code>ZG-LAB01 FAIL</code>.</li>
+<li>For the finished server use <code>ZG_Lab01_Server_Solution</code> followed by <code>ZG_Lab01_Client_Solution</code>.</li>
+</ol>
+<p>The client is the assessment. With the solution you should see:</p>
+<pre><code>== Normal requests
+[PASS] 0.40 m/s is permitted  -- verdict=0
+[PASS] 0.90 m/s is rejected  -- verdict=1
+== Replay protection
+[PASS] re-sending sequence 4 is rejected  -- verdict=2
+== Malformed messages fail closed (and do not crash the server)
+[PASS] short message (8 of 16 bytes)  -- errno=Bad message
+[PASS] unknown protocol version  -- errno=Protocol error
+[PASS] server still answers after bad input  -- verdict=0
+...
+ZG-LAB01 PASS (0 failed check(s))</code></pre>
+<p>Before you write anything, the starter prints <code>ZG-LAB01 FAIL (15 failed check(s))</code>.</p>
+<p>The boot image used by <code>pwsh targets/qnx/run-on-target.ps1</code> contains the solution programs, so <code>Select-String -Path evidence/qnx-run/console.log -Pattern &#x27;LAB01&#x27;</code> shows the solution's result there.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-03.html">&larr; Back: Step 3 — Write the three TODOs</a><a class="pager-link pager-next" rel="next" href="step-05.html">Next: Step 5 — QNX notes &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

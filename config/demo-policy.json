@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "hospital-demo-policy",
+  "policy_version": "1.0.0",
+  "simulation_only": true,
+  "max_observation_age_ms": 250,
+  "minimum_observation_confidence": 0.65,
+  "max_linear_speed_mps": 0.6,
+  "protective_radius_m": 1.2,
+  "default_on_stale_observation": "INDETERMINATE",
+  "emergency_latched": true,
+  "zones": [
+    {
+      "zone_id": "public-corridor",
+      "kind": "PUBLIC",
+      "authorized_missions": [
+        "SUPPLY_DELIVERY"
+      ]
+    },
+    {
+      "zone_id": "restricted-clinical",
+      "kind": "RESTRICTED",
+      "authorized_missions": []
+    }
+  ]
+}

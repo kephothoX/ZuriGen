@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 01: Step 5 — QNX notes - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="01-native-ipc/step-05.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 01</p><ol>
+<li data-page="01-native-ipc/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-01.html"><a href="step-01.html">Step 1 — Read the protocol (<code>lab01_protocol.hpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-02.html"><a href="step-02.html">Step 2 — Read the starter server (<code>starter/lab01_server.cpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-03.html"><a href="step-03.html">Step 3 — Write the three TODOs</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-04.html"><a href="step-04.html">Step 4 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-05.html"><a href="step-05.html">Step 5 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-06.html"><a href="step-06.html">Step 6 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 01: QNX native IPC: a server and a client</p>
+<progress class="bar" value="6" max="8">Page 6 of 8</progress><p class="where">Page 6 of 8</p>
+<article>
+<h1>Step 5 — QNX notes</h1>
+<ul>
+<li><strong>Fixed names.</strong> <code>name_attach(&quot;zg-lab01&quot;)</code> claims one name. Only one server can own it at a time, so a second copy fails with <code>name_attach: File exists</code>. If a run is interrupted, stop the old server first (<code>slay lab01_server</code> on the target).</li>
+<li><strong><code>/dev/name/local</code>.</strong> Names registered with <code>name_attach</code> show up as files under <code>/dev/name/local/</code>. On the target, <code>ls /dev/name/local</code> lists <code>zg-lab01</code> while the server runs, and the name is gone once the server has stopped. <code>name_open</code> looks the name up there.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-04.html">&larr; Back: Step 4 — Run it, with a script or from Momentics</a><a class="pager-link pager-next" rel="next" href="step-06.html">Next: Step 6 — Experiment &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

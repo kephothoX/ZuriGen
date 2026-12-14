@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "map_id": "hospital-demo",
+  "description": "Synthetic hospital corridor map for ZuriGen MedAssist demonstration. Contains no real hospital data.",
+  "bounds": {
+    "min_x": 0.0,
+    "min_y": 0.0,
+    "max_x": 10.0,
+    "max_y": 10.0
+  },
+  "locations": [
+    {
+      "location_id": "dispatch-station",
+      "kind": "DISPATCH",
+      "x": 1.0,
+      "y": 5.0,
+      "description": "Robot dispatch and docking station at the west end of the main corridor."
+    },
+    {
+      "location_id": "delivery-station",
+      "kind": "DELIVERY_STATION",
+      "x": 9.0,
+      "y": 5.0,
+      "description": "Supply delivery drop-off point at the east end of the main corridor."
+    },
+    {
+      "location_id": "main-corridor",
+      "kind": "CORRIDOR",
+      "x": 5.0,
+      "y": 5.0,
+      "description": "Centre-point of the main public corridor traversed during delivery missions."
+    },
+    {
+      "location_id": "clinical-area",
+      "kind": "CLINICAL",
+      "x": 7.5,
+      "y": 1.5,
+      "description": "Restricted clinical area in the south-east quadrant. No delivery robot access."
+    }
+  ],
+  "zones": [
+    {
+      "zone_id": "public-corridor",
+      "kind": "PUBLIC",
+      "description": "Main public corridor — authorized for supply delivery missions.",
+      "polygon": {
+        "vertices": [
+          { "x": 0.0, "y": 3.0 },
+          { "x": 10.0, "y": 3.0 },
+          { "x": 10.0, "y": 7.0 },
+          { "x": 0.0, "y": 7.0 }
+        ]
+      }
+    },
+    {
+      "zone_id": "restricted-clinical",
+      "kind": "RESTRICTED",
+      "description": "Restricted clinical area — unauthorized for general delivery robot access.",
+      "polygon": {
+        "vertices": [
+          { "x": 5.0, "y": 0.0 },
+          { "x": 10.0, "y": 0.0 },
+          { "x": 10.0, "y": 3.0 },
+          { "x": 5.0, "y": 3.0 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 00: Step 1 — Run the environment check - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="00-environment/step-01.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 00</p><ol>
+<li data-page="00-environment/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/step-01.html"><a href="step-01.html">Step 1 — Run the environment check</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/step-02.html"><a href="step-02.html">Step 2 — Understand what you just checked</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/step-03.html"><a href="step-03.html">Step 3 — Build and run on QNX once</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="00-environment/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 00: Prepare the development environment</p>
+<progress class="bar" value="2" max="5">Page 2 of 5</progress><p class="where">Page 2 of 5</p>
+<article>
+<h1>Step 1 — Run the environment check</h1>
+<pre><code class="language-powershell">pwsh codelabs/00-environment/check-environment.ps1</code></pre>
+<p>The script checks each tool and prints <code>[PASS]</code> or <code>[FAIL]</code> with what it found. For example:</p>
+<pre><code>[PASS] QNX SDP found (qnxsdp-env.bat)  -- C:\Users\you\qnx800
+[PASS] qcc offers gcc_ntox86_64 (QEMU target)
+[PASS] KVM available (fast, representative timing)</code></pre>
+<p>It then configures, builds and tests the host preset. The last line must be <code>ZG-LAB00 PASS</code>.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="intro.html">&larr; Back: Overview</a><a class="pager-link pager-next" rel="next" href="step-02.html">Next: Step 2 — Understand what you just checked &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 04: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="04-perception-adapter/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 04</p><ol>
+<li data-page="04-perception-adapter/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-01.html"><a href="step-01.html">Step 1 — Build and run the starter</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-02.html"><a href="step-02.html">Step 2 — Write camera_frame()</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-03.html"><a href="step-03.html">Step 3 — Read the fail-closed rule that matters most</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-04.html"><a href="step-04.html">Step 4 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/step-05.html"><a href="step-05.html">Step 5 — Optional: the same code on QNX</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="04-perception-adapter/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 04: The perception adapter: detections to observations</p>
+<progress class="bar" value="1" max="7">Page 1 of 7</progress><p class="where">Page 1 of 7</p>
+<article>
+<h1>Lab 04 — The perception adapter: detections to observations</h1>
+<p class="meta"><span class="badge">Level: Intermediate</span> <span class="badge">Runs on: your PC and QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB04 PASS</code></span></p>
+<p><strong>Goal:</strong> turn camera detections into normalized observations the policy can trust, and prove that unreliable perception never means "corridor clear".</p>
+<p><strong>Level:</strong> intermediate. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the host. The portable sources used here (<code>libs/vision</code>, <code>libs/simulator</code>) also compile for QNX 8.0 x86_64.</p>
+<p><strong>What you will write:</strong> <code>camera_frame()</code> in <code>starter/lab04_perception.cpp</code>, the function that describes what the camera delivers for one step. The checks that use it are already there.</p>
+<p><strong>Files:</strong> <code>starter/lab04_perception.cpp</code> (you edit this), <code>solution/lab04_perception.cpp</code> (peek only when stuck), <code>libs/vision/</code> (the adapter) and <code>config/vision/corridor-camera.json</code> (the calibration).</p>
+<blockquote><p><strong>A note on OpenCV.</strong> OpenCV is not part of the QNX 8.0 SDP. The installed SDP has no OpenCV headers, no <code>libopencv*</code> libraries and no OpenCV package, so a lab that depends on it could not be built in Momentics. This lab therefore uses hand-written detector output: blobs in pixels, as a detector would report them. It needs no camera and no image library. This lab teaches adapter integration on <strong>synthetic</strong> data. It says nothing about detecting real people in a hospital.</p></blockquote>
+<h2>Background: the perception path</h2>
+<pre><code>camera frame ─► detector ─► FrameDetections ─► ObservationBuilder ─► Observation ─► Simulator ─► policy
+                 (blobs)    pixels, scores     calibration, rules    metres, [0,1]   submit only   decides</code></pre>
+<ul>
+<li><strong>Calibration</strong> (<code>config/vision/corridor-camera.json</code>): a documented homography from pixels to metres. ZuriGen never uses image positions as map positions without one. Pixels outside the image, or outside the verified map region, are refused.</li>
+<li><strong>ObservationBuilder</strong> (<code>libs/vision/src/observation_builder.cpp</code>) is where perception becomes conservative. An undecodable frame, the wrong frame size, non-finite values, a detection it can't map, or implausible clutter all mark the sensor <strong>unhealthy</strong>. Occlusion lowers confidence. It never decides staleness: it passes the capture time through, and the policy judges the age.</li>
+<li><strong>The architecture guard</strong>: <code>libs/vision/CMakeLists.txt</code> fails the configure step if the vision library is ever linked to the simulator, policy, transport or evidence. Vision produces data only.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Build and run the starter &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zurigenmedassist.example/schemas/scenario.schema.json",
+  "title": "ZuriGen MedAssist Scenario Registry",
+  "description": "JSON Schema (draft-07) for the top-level scenario registry file (scenarios.json) that lists all scenarios and their expected verdicts.",
+  "type": "object",
+  "required": ["schema_version", "scenarios"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version in MAJOR.MINOR format.",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of this scenario registry."
+    },
+    "scenario_files": {
+      "type": "array",
+      "description": "Relative paths to individual scenario definition files.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "scenarios": {
+      "type": "array",
+      "description": "Registry of scenario IDs and their expected policy evaluation verdicts.",
+      "items": {
+        "type": "object",
+        "required": ["id", "expected_verdict"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique scenario identifier. Must match the scenario_id in the individual scenario file.",
+            "minLength": 1
+          },
+          "expected_verdict": {
+            "type": "string",
+            "description": "Expected policy evaluation result for this scenario.",
+            "enum": ["PERMIT", "REJECT", "STOP_REQUESTED", "INDETERMINATE"]
+          },
+          "file": {
+            "type": "string",
+            "description": "Optional relative path to the individual scenario definition file."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of this scenario entry."
+          }
+        }
+      }
+    }
+  }
+}

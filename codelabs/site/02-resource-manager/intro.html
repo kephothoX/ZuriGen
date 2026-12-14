@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 02: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="02-resource-manager/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 02</p><ol>
+<li data-page="02-resource-manager/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-01.html"><a href="step-01.html">Step 1 — Read the two handlers you will write</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-03.html"><a href="step-03.html">Step 3 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-04.html"><a href="step-04.html">Step 4 — Compare with the real supervisor</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 02: QNX resource manager: a status node</p>
+<progress class="bar" value="1" max="6">Page 1 of 6</progress><p class="where">Page 1 of 6</p>
+<article>
+<h1>Lab 02 — A read-only QNX resource manager</h1>
+<p class="meta"><span class="badge">Level: Beginner</span> <span class="badge">Runs on: QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB02 PASS</code></span></p>
+<p><strong>Goal:</strong> publish supervisor status as a file, <code>/dev/zglab/status</code>, that any program can read and no program can change.</p>
+<p><strong>Level:</strong> beginner. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM).</p>
+<p><strong>What you will write:</strong> the two handlers in <code>starter/lab02_status_resmgr.cpp</code>, <code>on_open</code> and <code>on_read</code>.</p>
+<p><strong>Files:</strong> <code>starter/lab02_status_resmgr.cpp</code> (you edit this), <code>starter/lab02_check.cpp</code> (the check, complete), <code>solution/lab02_status_resmgr.cpp</code> (peek only when stuck).</p>
+<h2>Background: what a resource manager is</h2>
+<p>In QNX, <code>open(&quot;/dev/zglab/status&quot;)</code> doesn't go to a kernel driver. The process manager looks up which process registered that path and forwards the request to it as a message. That process is a</p>
+<p><strong>resource manager</strong>. It receives <code>_IO_CONNECT</code> (open), <code>_IO_READ</code>, <code>_IO_WRITE</code>, <code>_IO_CLOSE</code> and so on, and answers them. Clients use plain POSIX calls: <code>cat</code>, <code>open()</code> and <code>read()</code> just work.</p>
+<p>The resource-manager library handles the protocol. You provide only the handlers whose behaviour differs:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>dispatch_create()</code></td><td>creates the channel and dispatch structure</td></tr>
+<tr><td><code>iofunc_func_init()</code></td><td>fills in a default POSIX handler for every message</td></tr>
+<tr><td><code>iofunc_attr_init(&amp;attr, S_IFCHR | 0444, …)</code></td><td>describes the "file": a read-only character device</td></tr>
+<tr><td><code>resmgr_attach(…, &quot;/dev/zglab/status&quot;, …)</code></td><td>claims the path</td></tr>
+<tr><td><code>dispatch_block()</code> / <code>dispatch_handler()</code></td><td>receives a message and calls the right handler</td></tr>
+</tbody></table></div>
+<p>This is not Linux FUSE. The kernel routes messages straight to the process, and the same mechanism serves every QNX driver.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Read the two handlers you will write &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

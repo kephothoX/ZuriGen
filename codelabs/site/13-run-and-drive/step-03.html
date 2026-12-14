@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 13: Step 3 — Make it fail, then fix it (TODO 1 and TODO 2) - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="13-run-and-drive/step-03.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 13</p><ol>
+<li data-page="13-run-and-drive/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-01.html"><a href="step-01.html">Step 1 — Read the pieces</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-02.html"><a href="step-02.html">Step 2 — Run the checks, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-04.html"><a href="step-04.html">Step 4 — Drive the real agent with your code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-05.html"><a href="step-05.html">Step 5 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 13: Run and drive ZuriGen on QEMU</p>
+<progress class="bar" value="4" max="7">Page 4 of 7</progress><p class="where">Page 4 of 7</p>
+<article>
+<h1>Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</h1>
+<p>Both stubs are deliberately wrong. The exchange returns "not written" without sending anything, and the gate says yes to every reply. On the test VM the starter printed:</p>
+<pre><code>== TODO 1: the MsgSend exchange
+[PASS] mock agent channel and ConnectAttach
+[FAIL] MsgSend reaches the agent: clear corridor -&gt; PERMIT  -- ok=0 verdict=INDETERMINATE seq=-1
+[FAIL] a failed MsgSend reports errno (EPERM from the agent)  -- ok=0 error=89
+[FAIL] a reply with a bad CRC is refused (error EBADMSG)  -- ok=0 error=89
+== TODO 2: the permit gate
+[FAIL] a PERMIT moves the robot once  -- first=move second=move
+[FAIL] a reply for another sequence is refused
+[FAIL] STOP_REQUESTED, REJECT, INDETERMINATE and a failed exchange never move the robot
+[FAIL] a SITE_STOP_ACTIVE decision (site-wide STOP) is never a permit
+== Both together: drive a scenario through the mock agent
+[FAIL] person-in-path: the robot stops before the person  -- x=17.500000 verdict=NO_REPLY
+[FAIL] clear-corridor: the robot reaches the delivery station  -- moves=31 verdict=NO_REPLY
+== Several robots through one agent: each robot is judged on its own
+[FAIL] robot-01 is not affected by the person in robot-02&#x27;s lane: it arrives  -- verdict=NO_REPLY
+[FAIL] robot-02 stops for the person, on its own proposals  -- verdict=NO_REPLY
+== The site-wide STOP: one message, every robot stops
+[FAIL] site-wide STOP: no robot moves after it, each gets SITE_STOP_ACTIVE  -- moves=62 at_stop=-1
+ZG-LAB13 FAIL (12 failed check(s))</code></pre>
+<p>The last check drives the <code>site-stop</code> scenario: a site-wide STOP before step 6, after which every robot must hold with <code>SITE_STOP_ACTIVE</code>. The two checks before it use two robots (<code>robot-01</code> and <code>robot-02</code>, with a person in robot-02's lane) behind one <code>MsgSend()</code> connection. They pass only when your exchange returns each robot's own answer. Look at the person-in-path line: with a gate that always says yes, the robot drove to x=17.5 and straight through the person. That is the point of TODO 2.</p>
+<p><strong>TODO 1, <code>exchange_with_agent()</code>.</strong> Zero a reply <code>IpcMessage</code>, then call <code>MsgSend(coid, &amp;request, sizeof(request), &amp;reply, sizeof(reply))</code>.</p>
+<ul>
+<li>If it returns <code>-1</code>, return an <code>AgentReply</code> with <code>ok = false</code> and <code>error = errno</code>. This is how the agent's <code>EPERM</code> reaches the caller.</li>
+<li>If <code>zg::transport::is_frame_valid(reply)</code> is false (bad magic or CRC), return <code>ok = false</code> with <code>error = EBADMSG</code>. Never read the contents of a frame you could not verify.</li>
+<li>Otherwise return <code>reply_from_frame(reply)</code>.</li>
+<li>Optional: take <code>clock_gettime(CLOCK_MONOTONIC, ...)</code> before and after the call and store the difference in <code>rtt_ns</code>.
+<strong>TODO 2, <code>permit_allows_move()</code>.</strong> Return <code>true</code> only when all of these hold:</li>
+<li><code>reply.ok</code> is true and <code>reply.kind</code> is <code>DECISION_REPLY</code>,</li>
+<li><code>reply.verdict</code> is exactly <code>&quot;PERMIT&quot;</code>,</li>
+<li><code>reply.seq</code> equals <code>gate.armed_sequence</code> (the proposal that was just sent),</li>
+<li><code>gate.spent</code> is still false. When you return true, set <code>gate.spent = true</code> first. In every other case return false. The function must never throw. Run the check again after each change. The finished program prints <code>ZG-LAB13 PASS (0 failed check(s))</code>.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-02.html">&larr; Back: Step 2 — Run the checks, with a script or from Momentics</a><a class="pager-link pager-next" rel="next" href="step-04.html">Next: Step 4 — Drive the real agent with your code &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

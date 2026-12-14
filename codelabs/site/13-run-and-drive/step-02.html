@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 13: Step 2 — Run the checks, with a script or from Momentics - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="13-run-and-drive/step-02.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 13</p><ol>
+<li data-page="13-run-and-drive/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-01.html"><a href="step-01.html">Step 1 — Read the pieces</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-02.html"><a href="step-02.html">Step 2 — Run the checks, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it (TODO 1 and TODO 2)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-04.html"><a href="step-04.html">Step 4 — Drive the real agent with your code</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/step-05.html"><a href="step-05.html">Step 5 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="13-run-and-drive/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 13: Run and drive ZuriGen on QEMU</p>
+<progress class="bar" value="3" max="7">Page 3 of 7</progress><p class="where">Page 3 of 7</p>
+<article>
+<h1>Step 2 — Run the checks, with a script or from Momentics</h1>
+<p>You need a running QNX VM. Two ways to get one are described in HOW_TO_RUN_ON_QEMU.md: the lighter dev VM (<code>targets/qnx/momentics/start-vm.ps1</code>, build the image with <code>-SshIdent &lt;your public key&gt;</code> so the script can log in), or the QSTI guest under WSL Ubuntu. This lab is one program, so there is no server to start first.</p>
+<p><strong>With the script, on the dev VM.</strong> It builds with the Momentics CMake command, copies <code>lab13_drive</code> to the VM, runs it as root and reads the last line:</p>
+<pre><code class="language-powershell"># your own code (starter/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 13 -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519
+# the finished program (solution/)
+pwsh codelabs/run-qnx-lab.ps1 -Lab 13 -Solution -SshPort 2222 -SshIdent $HOME\.ssh\id_ed25519</code></pre>
+<p><strong>With the script, on the QSTI guest.</strong> The guest is only reachable from inside WSL, so <code>-Target Qsti</code> builds on Windows and does all ssh and scp work in WSL Ubuntu (it needs <code>sshpass</code> there; the defaults are <code>qnxuser@192.168.122.242</code> with password <code>qnxuser</code>, change them with <code>-QstiHost</code>, <code>-QstiUser</code>, <code>-QstiPassword</code>). <code>-DryRun</code> writes and prints the script it would run without connecting.</p>
+<pre><code class="language-powershell">pwsh codelabs/run-qnx-lab.ps1 -Lab 13 -Solution -Target Qsti</code></pre>
+<p><strong>With Momentics.</strong> Import the run configurations once (see <code>codelabs/momentics/README.md</code>), build the project, then run <code>ZG_Lab13_Drive</code> from <strong>Run &gt; Run Configurations &gt; C/C++ QNX Application</strong>. For the finished version use <code>ZG_Lab13_Drive_Solution</code>.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-01.html">&larr; Back: Step 1 — Read the pieces</a><a class="pager-link pager-next" rel="next" href="step-03.html">Next: Step 3 — Make it fail, then fix it (TODO 1 and TODO 2) &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

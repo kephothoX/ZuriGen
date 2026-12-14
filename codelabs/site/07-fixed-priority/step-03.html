@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 07: Step 3 — Make it fail, then fix it - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="07-fixed-priority/step-03.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 07</p><ol>
+<li data-page="07-fixed-priority/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-01.html"><a href="step-01.html">Step 1 — Read the program</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-03.html"><a href="step-03.html">Step 3 — Make it fail, then fix it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/step-04.html"><a href="step-04.html">Step 4 — Think about it</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="07-fixed-priority/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 07: Fixed-priority channels</p>
+<progress class="bar" value="4" max="6">Page 4 of 6</progress><p class="where">Page 4 of 6</p>
+<article>
+<h1>Step 3 — Make it fail, then fix it</h1>
+<p>Run the starter first. On the test VM it printed:</p>
+<pre><code>serving priorities: 10 10 10 10 10
+[FAIL] every decision ran at the server&#x27;s own priority, not the client&#x27;s  -- client=10 server=50
+ZG-LAB07 FAIL (1 failed check(s))</code></pre>
+<p>The server ran at the client's priority, 10. Now do TODO 1: pass <code>_NTO_CHF_FIXED_PRIORITY</code> to <code>ChannelCreate</code>. The program then prints <code>serving priorities: 50 50 50 50 50</code> and <code>ZG-LAB07 PASS</code>.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-02.html">&larr; Back: Step 2 — Run it, with a script or from Momentics</a><a class="pager-link pager-next" rel="next" href="step-04.html">Next: Step 4 — Think about it &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

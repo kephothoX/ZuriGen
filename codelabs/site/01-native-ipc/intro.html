@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 01: Overview - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="01-native-ipc/intro.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 01</p><ol>
+<li data-page="01-native-ipc/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-01.html"><a href="step-01.html">Step 1 — Read the protocol (<code>lab01_protocol.hpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-02.html"><a href="step-02.html">Step 2 — Read the starter server (<code>starter/lab01_server.cpp</code>)</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-03.html"><a href="step-03.html">Step 3 — Write the three TODOs</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-04.html"><a href="step-04.html">Step 4 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-05.html"><a href="step-05.html">Step 5 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/step-06.html"><a href="step-06.html">Step 6 — Experiment</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="01-native-ipc/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 01: QNX native IPC: a server and a client</p>
+<progress class="bar" value="1" max="8">Page 1 of 8</progress><p class="where">Page 1 of 8</p>
+<article>
+<h1>Lab 01 — QNX native message passing</h1>
+<p class="meta"><span class="badge">Level: Beginner</span> <span class="badge">Runs on: QNX (a VM or board)</span> <span class="badge">Pass marker: <code>ZG-LAB01 PASS</code></span></p>
+<p><strong>Goal:</strong> write a small QNX service that answers "may the robot drive at this speed?". It must reject malformed, replayed and unknown requests without ever crashing.</p>
+<p><strong>Level:</strong> beginner. <strong>Time:</strong> about 60 minutes. <strong>Runs on:</strong> the QNX 8.0 target (a QEMU VM).</p>
+<p><strong>What you will write:</strong> three parts of the server loop in <code>starter/lab01_server.cpp</code>: the disconnect pulse, the validation of every request, and the replies.</p>
+<p><strong>Files:</strong> <code>lab01_protocol.hpp</code> (shared message format), <code>starter/lab01_server.cpp</code> (you edit this), <code>starter/lab01_client.cpp</code> (the check, complete), <code>solution/lab01_server.cpp</code> (peek only when stuck).</p>
+<h2>Background: how QNX message passing works</h2>
+<p>QNX is a microkernel. Services such as drivers, file systems and our supervisor are ordinary processes, and they talk through <strong>synchronous message passing</strong>:</p>
+<pre><code>client                                   server
+  MsgSend(coid, req, reply) ───────►  MsgReceive(chid, buf)   ← server wakes up
+  (client is now REPLY-blocked)          ... validate, decide ...
+                            ◄────────  MsgReply(rcvid, reply)  or  MsgError(rcvid, errno)
+  MsgSend returns</code></pre>
+<ul>
+<li>The kernel copies the bytes directly from the client's buffer to the server's buffer. There is no queue in between, so the server works at the client's priority and nothing piles up.</li>
+<li><code>rcvid</code> identifies the blocked client. The server must answer each <code>rcvid</code> exactly once.</li>
+<li><code>MsgError(rcvid, EBADMSG)</code> makes the client's <code>MsgSend()</code> return <code>-1</code> with <code>errno == EBADMSG</code>. This is how a server says "no" without inventing an error format.</li>
+<li><strong>Pulses</strong> are tiny, non-blocking notifications, for example "a client disconnected". <code>MsgReceive</code> returns <code>rcvid == 0</code> for them.</li>
+<li><code>name_attach(&quot;zg-lab01&quot;)</code> creates a channel and publishes it at <code>/dev/name/local/zg-lab01</code>. <code>name_open(&quot;zg-lab01&quot;)</code> finds it. <code>name_open</code> first sends a QNX <code>_IO_CONNECT</code> message, which the server must accept.</li>
+</ul>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="../index.html">&larr; All labs</a><a class="pager-link pager-next" rel="next" href="step-01.html">Next: Step 1 — Read the protocol (<code>lab01_protocol.hpp</code>) &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

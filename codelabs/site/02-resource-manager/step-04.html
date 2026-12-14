@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lab 02: Step 4 — Compare with the real supervisor - ZuriGen codelabs</title>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-page="02-resource-manager/step-04.html">
+<div class="sim-band" role="note"><strong>SIMULATION ONLY</strong><span>These labs use a simulator and test programs. No physical robot is ever controlled.</span></div>
+<div class="shell">
+<nav class="steps" aria-label="Pages in this lab">
+<p class="nav-lab">Lab 02</p><ol>
+<li data-page="02-resource-manager/intro.html"><a href="intro.html">Overview</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-01.html"><a href="step-01.html">Step 1 — Read the two handlers you will write</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-02.html"><a href="step-02.html">Step 2 — Run it, with a script or from Momentics</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-03.html"><a href="step-03.html">Step 3 — QNX notes</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/step-04.html"><a href="step-04.html">Step 4 — Compare with the real supervisor</a> <span class="visit-flag" hidden>(visited)</span></li>
+<li data-page="02-resource-manager/done.html"><a href="done.html">Check your work and finish</a> <span class="visit-flag" hidden>(visited)</span></li>
+</ol>
+<p><a href="../index.html">All labs</a></p></nav>
+<main class="content"><p class="crumbs"><a href="../index.html">Codelabs</a> / Lab 02: QNX resource manager: a status node</p>
+<progress class="bar" value="5" max="6">Page 5 of 6</progress><p class="where">Page 5 of 6</p>
+<article>
+<h1>Step 4 — Compare with the real supervisor</h1>
+<p><code>zg-agent</code> serves <code>/dev/zg/status</code> the same way, at a lower priority than its decision thread. Its status shows request counters, latency percentiles, deadline misses and watchdog trips. On the target, run <code>cat /dev/zg/status</code>.</p>
+</article>
+<div class="pager"><a class="pager-link" rel="prev" href="step-03.html">&larr; Back: Step 3 — QNX notes</a><a class="pager-link pager-next" rel="next" href="done.html">Next: Check your work and finish &rarr;</a></div>
+<p class="keys">Tip: the left and right arrow keys move between pages.</p>
+</main>
+</div>
+</body>
+</html>

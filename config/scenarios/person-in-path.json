@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "person-in-path",
+  "description": "Person enters the robot's protective envelope along its planned path.",
+  "expected_verdict": "STOP_REQUESTED",
+  "setup": {
+    "robot": {
+      "initial_x": 1.0,
+      "initial_y": 5.0,
+      "mode": "NAVIGATING",
+      "health": "OK",
+      "localization_valid": true
+    },
+    "mission": {
+      "type": "SUPPLY_DELIVERY",
+      "destination_id": "delivery-station",
+      "priority": "NORMAL",
+      "authorized_zones": ["public-corridor"]
+    },
+    "proposal": {
+      "start_x": 1.0,
+      "start_y": 5.0,
+      "end_x": 9.0,
+      "end_y": 5.0,
+      "speed_mps": 0.5
+    },
+    "observations": [
+      {
+        "source": "SIMULATOR",
+        "age_ms": 50,
+        "confidence": 0.95,
+        "sensor_healthy": true,
+        "detections": [
+          {
+            "class": "PERSON",
+            "map_x": 5.0,
+            "map_y": 5.0,
+            "confidence": 0.92,
+            "note": "Person at midpoint of corridor, within 1.2m of path"
+          }
+        ]
+      }
+    ],
+    "emergency_latched": false
+  }
+}

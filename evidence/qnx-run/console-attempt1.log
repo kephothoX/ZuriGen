@@ -1,0 +1,74 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+ZG-BOOT begin
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+ZG-BOOT cpus: CPU:X86_64 Release:8.0.0  FreeMem:871MB/1023MB BootTime:Dec 09 10:46:36 UTC 2026 Processes: 21, Threads: 103 
+ZG-BOOT starting zg-agent
+/dev/name/local:
+total 0
+nrw-rw-rw-  1 root root 0 2026-12-09 10:46 zg-agent
+
+/dev/zg:
+total 0
+cr--r--r--  1 root root 0,   1 2026-12-09 10:46 status
+ZG-BOOT running zg-selftest
+ZG-SELFTEST start (SIMULATION ONLY)
+[PASS] name_open(zg-agent)
+client priority 45 SCHED_FIFO: ok
+[PASS] reset -> pong
+[PASS] health ping -> pong
+[PASS] clear corridor -> PERMIT  -- verdict=PERMIT
+[PASS] person in path -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=PERSON_IN_PROTECTIVE_ENVELOPE
+[PASS] cart in path -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=OBSTACLE_IN_PROTECTIVE_ENVELOPE
+[PASS] person far away -> PERMIT  -- verdict=PERMIT
+[PASS] restricted zone -> REJECT  -- verdict=REJECT want_reason=RESTRICTED_ZONE_INTERSECTION
+[PASS] stale perception -> INDETERMINATE  -- verdict=INDETERMINATE want_reason=OBSERVATION_STALE
+[PASS] low confidence -> INDETERMINATE  -- verdict=INDETERMINATE want_reason=OBSERVATION_LOW_CONFIDENCE
+[PASS] no observation -> INDETERMINATE  -- verdict=INDETERMINATE want_reason=OBSERVATION_MISSING
+[PASS] over speed limit -> REJECT  -- verdict=REJECT want_reason=SPEED_LIMIT_EXCEEDED
+[PASS] outside map -> REJECT  -- verdict=REJECT want_reason=OUT_OF_MAP_BOUNDS
+[PASS] localization invalid -> REJECT  -- verdict=REJECT want_reason=LOCALIZATION_INVALID
+[PASS] mission not active -> REJECT  -- verdict=REJECT want_reason=MISSION_NOT_ACTIVE
+[PASS] duplicate sequence -> REJECT  -- verdict=REJECT want_reason=DUPLICATE_SEQUENCE
+[PASS] e-stop -> latched
+[PASS] proposal while latched -> STOP_REQUESTED  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] still latched on retry  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] after operator reset -> PERMIT  -- verdict=PERMIT
+[PASS] bad magic rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] bad version rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] bad CRC rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] oversize payload_len rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] short message (16 B) rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] 1-byte message rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] unknown message kind rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] garbage payload rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] non-numeric coordinate rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] unknown key rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] duplicate key rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] truncated payload rejected  -- verdict=INDETERMINATE want_reason=INVALID_REQUEST
+[PASS] agent still alive after malformed input
+[PASS] reconnect after disconnect
+[PASS] ping after reconnect
+watchdog test: staying silent for 800 ms...
+[PASS] silent controller -> STOP_REQUESTED (watchdog)  -- verdict=STOP_REQUESTED want_reason=EMERGENCY_LATCHED
+[PASS] status shows watchdog trip
+[PASS] recovered after reset -> PERMIT  -- verdict=PERMIT
+ZG-BENCH idle n=2000 bad=0 rtt_us p50=1474.5 p90=2019.6 p99=2651.9 max=11941.5 mean=1549.9
+[PASS] bench idle: all proposals PERMIT
