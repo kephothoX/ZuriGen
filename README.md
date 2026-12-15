@@ -16,6 +16,7 @@
 - [5. Build options](#5-build-options)
 - [6. How well it's tested](#6-how-well-its-tested)
 - [7. Limits worth knowing](#7-limits-worth-knowing)
+- [8. License](#8-license)
 
 ---
 
@@ -171,10 +172,24 @@ alongside it.
 
 ## 7. Limits worth knowing
 
-ZuriGen models an idea faithfully, but it is a model. The camera demo uses cartoon frames, not real
-people. The evidence log is tamper-evident but not tamper-proof. The dashboard has no login, which is
+ZuriGen models an idea faithfully, but it is a model. There is no camera input: people and obstacles
+come from the simulator, or as detections passed in through the perception adapter. The evidence log is tamper-evident but not tamper-proof. The dashboard has no login, which is
 why it accepts connections only from your own machine. The QNX service has run in a virtual machine
 but not yet on physical hardware. It supervises several robots but does not coordinate them: two robots
 that meet head-on each see the other as an obstacle and both stop. [ZURIGEN.md, section 8](ZURIGEN.md#8-security-and-safety-boundaries) covers all of this in more detail.
+
+[↑ Back to the table of contents](#table-of-contents)
+
+## 8. License
+
+Copyright 2026 Kephotho Solutions.
+
+ZuriGen is licensed under the [Apache License, Version 2.0](LICENSE). You may use, copy, modify and
+distribute it, including commercially, provided you keep the copyright and license notices (see
+[NOTICE](NOTICE)) and mark any files you change. The license also grants a patent license from
+contributors, and comes with no warranty.
+
+The QNX SDP, QNX Momentics IDE and other QNX products are not part of this repository and are covered
+by their own licenses from QNX. GoogleTest, downloaded at build time, is under the BSD 3-Clause license.
 
 [↑ Back to the table of contents](#table-of-contents)
