@@ -8,6 +8,7 @@
 
 ## Table of contents
 
+  - [Watch the demo](#watch-the-demo)
 - [1. What you need](#1-what-you-need)
 - [2. Build it in four commands](#2-build-it-in-four-commands)
 - [3. What's in the box](#3-whats-in-the-box)
@@ -24,6 +25,14 @@
 
 > **Simulation only.** ZuriGen never controls real hardware. It isn't a medical device and holds no
 > safety certification.
+
+### Watch the demo
+
+[![ZuriGen demo: five robots, three obstructed, a per-robot E-stop and a site-wide STOP](https://img.youtube.com/vi/heNbplD4mFE/maxresdefault.jpg)](https://youtu.be/heNbplD4mFE)
+
+A three-minute tour of the dashboard: three of five robots stop for a person and an obstacle while the
+other two keep moving, one robot's emergency stop, a site-wide STOP and its operator clear, replay, and
+evidence verification. [Watch it on YouTube](https://youtu.be/heNbplD4mFE).
 
 ZuriGen sits between a robot's planner and its wheels. Ten times a second the robot proposes a small
 move, "half a metre along the corridor at 0.4 m/s", and ZuriGen decides whether that move is safe.
