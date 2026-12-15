@@ -35,6 +35,7 @@ CMakeUserPresets.json
 /report.md
 /report.html
 /report.json
+/demo/
 
 # IDE metadata generated per developer
 .vscode/
